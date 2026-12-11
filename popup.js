@@ -19,36 +19,40 @@ const SECTIONS = [
     ["removePromotedPosts", "Remove promoted posts", "toggle", ON],
     ["removeWhoToFollow", "Remove who to follow", "toggle", ON],
   ]],
-  ["Post metrics", [
+  ["Posts", [
     ["viewCount", "View counts", "toggle", SHOW],
     ["replyCount", "Reply counts", "toggle", SHOW],
     ["retweetCount", "Repost counts", "toggle", SHOW],
     ["likeCount", "Like counts", "toggle", SHOW],
     ["followCount", "Follower counts", "toggle", SHOW],
+    ["postGrok", "Grok button on posts", "toggle", SHOW],
   ]],
   ["Navigation", [
     ["navLabels", "Labels", "choice", [["never", "Never"], ["hover", "Hover"], ["always", "Always"]]],
     ["navCenter", "Center vertically", "toggle", ON],
     ["unreadBadge", "Unread badges", "toggle", SHOW],
-    ["grokDrawer", "Grok drawer", "toggle", SHOW],
+    ["grokDrawer", "Grok launcher", "toggle", SHOW],
+    ["chatDrawer", "Chat launcher", "toggle", SHOW],
   ]],
+  // In the order X shows them: the side navigation, then its More menu.
   ["Sidebar links", [
     ["navLogo", "X logo", "toggle", SHOW],
     ["navHome", "Home", "toggle", SHOW],
     ["navExplore", "Explore", "toggle", SHOW],
     ["navNotifications", "Notifications", "toggle", SHOW],
     ["navMessages", "Chat", "toggle", SHOW],
+    ["navCalls", "Calls", "toggle", SHOW],
     ["navGrok", "Grok", "toggle", SHOW],
-    ["navHistory", "History", "toggle", SHOW],
+    ["navHistory", "History and bookmarks", "toggle", SHOW],
     ["navCreatorStudio", "Creator Studio", "toggle", SHOW],
+    ["navArticles", "Articles", "toggle", SHOW],
     ["navPremium", "Premium", "toggle", SHOW],
-    ["navBookmarks", "Bookmarks", "toggle", SHOW],
+    ["navProfile", "Profile", "toggle", SHOW],
     ["navLists", "Lists", "toggle", SHOW],
     ["navCommunities", "Communities", "toggle", SHOW],
-    ["navJobs", "Jobs", "toggle", SHOW],
-    ["navArticles", "Articles", "toggle", SHOW],
-    ["navVerifiedOrgs", "Verified Orgs", "toggle", SHOW],
-    ["navProfile", "Profile", "toggle", SHOW],
+    ["navVerifiedOrgs", "Business", "toggle", SHOW],
+    ["navAds", "Ads", "toggle", SHOW],
+    ["navSpaces", "Create your Space", "toggle", SHOW],
   ]],
   ["Interface", [
     ["searchBar", "Search bar", "toggle", SHOW],
@@ -153,10 +157,11 @@ chrome.storage.sync.get(XM_DEFAULTS, (settings) => {
     }
   }
 
-  // Width only applies with the minimal layout.
+  // Width only applies with the minimal layout. Without it the row is set
+  // aside: out of reach of the pointer and the keyboard alike.
   const syncWidth = () => {
     const off = !document.querySelector('[data-key="minimalLayout"] input').checked;
-    document.querySelector('[data-key="timelineWidth"]').classList.toggle("disabled", off);
+    document.querySelector('[data-key="timelineWidth"]').inert = off;
   };
   document.querySelector('[data-key="minimalLayout"] input').addEventListener("change", syncWidth);
   syncWidth();

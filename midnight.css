@@ -1,15 +1,27 @@
 /* Minimal Midnight palette for x.com.
 
-   X serves two frontends. The current one is built on design tokens: every
-   surface, text, border and button state (rest, hover, pressed) reads a
-   --x-* custom property. Part 1 redefines those tokens, so each state of each
-   control follows the palette without a rule per element.
+   X is built on design tokens: every surface, text, border and button state
+   (rest, hover, pressed) reads a --x-* custom property. Part 1 redefines
+   those tokens, so each state of each control follows the palette without a
+   rule per element. Part 2 sets the page and the typeface. Part 3 holds the
+   few things no token reaches, and part 4 what the older frontend needs.
 
-   The older frontend paints through atomic classes and inline RGB styles.
-   Part 3 maps those to the same palette, state by state. */
+   X serves its app from two frontends. The current one marks its documents
+   with data-app-env. The older one, which still answers a few addresses,
+   mounts in #react-root. X's legal pages, at the same address, are another
+   site with a light design of its own, and carry neither mark. Every rule
+   here asks for one of the two marks, or for something only X's app has (a
+   data attribute, an id or a class of its own), so those pages are left as
+   they are. The marks are asked for inside :where(), which keeps each rule
+   as weak as it would be without them.
 
-:root {
-  color-scheme: dark !important;
+   recolor.js adopts this file into X's shadow roots. There it reads :root,
+   with whatever it is asked to be, as the shadow host, and leaves out
+   ":where(:root ...) " altogether: a rule that starts that way reaches
+   everything in a shadow root, with no more weight than it has in the page.
+   Rules written html:where() are for the page alone. */
+
+:root:where([data-app-env], :has(> body > #react-root)) {
   --mmx-base: #121a30;
   --mmx-deep: #0b1122;
   --mmx-raised: #1b2540;
@@ -35,17 +47,16 @@
   --mmx-ink: 217 227 230;
   --mmx-navy: 18 26 48;
   --mmx-shadow: 5 8 18;
+  --mmx-abyss: 11 17 34;
   --mmx-font: var(--xm-font-family, "Readex Pro", sans-serif);
 }
 
-/* ---------- 1. Current frontend: design tokens ---------- */
+/* ---------- 1. Design tokens ---------- */
 
 /* X redeclares its tokens on every [data-theme] element, so the palette is
    declared on the same elements. */
-:root,
-[data-theme],
-.dark-theme,
-.light-theme {
+:root:where([data-app-env], :has(> body > #react-root)),
+:where(:root:where([data-app-env], :has(> body > #react-root))) :is([data-theme], .dark-theme, .light-theme) {
   color-scheme: dark !important;
 
   /* Surfaces. */
@@ -66,12 +77,16 @@
   --x-fg-secondary: var(--mmx-muted) !important;
   --x-fg-tertiary: var(--mmx-faint) !important;
   --x-fg-inverted: var(--mmx-on-accent) !important;
-  --x-fg-on-color: var(--mmx-on-accent) !important;
   --x-fg-on-brand: var(--mmx-on-accent) !important;
+  /* X's label on a fill. Light, for the dark ones: toasts, and badges over
+     video. On an accent fill it is turned dark in part 3. */
+  --x-fg-on-color: var(--mmx-text) !important;
   --x-fg-brand: var(--mmx-link) !important;
   --x-fg-destructive: var(--mmx-danger) !important;
   --x-fg-success: var(--mmx-repost) !important;
   --x-fg-warning: var(--mmx-accent-hover) !important;
+  --x-fg-subscribe: var(--mmx-like) !important;
+  --x-bg-subscribe: color-mix(in srgb, var(--mmx-like) 16%, var(--mmx-base)) !important;
   --x-brand-subtle: color-mix(in srgb, var(--mmx-link) 14%, var(--mmx-base)) !important;
   --x-brand-wash: rgb(137 166 212 / 58%) !important;
 
@@ -177,9 +192,54 @@
   --x-bg-alpha-100: var(--mmx-base) !important;
 
   /* X's fixed white and black: labels on filled buttons, scrims over media,
-     the photo viewer. Softened to the palette's lightest and darkest. */
+     the photo viewer. Softened to the palette's lightest and darkest. Their
+     translucent steps paint washes, video badges and selected rows. */
   --x-white: var(--mmx-text) !important;
   --x-black: var(--mmx-deep) !important;
+  --x-white-00: rgb(var(--mmx-ink) / 0%) !important;
+  --x-white-01: rgb(var(--mmx-ink) / 1%) !important;
+  --x-white-02: rgb(var(--mmx-ink) / 2%) !important;
+  --x-white-03: rgb(var(--mmx-ink) / 3%) !important;
+  --x-white-04: rgb(var(--mmx-ink) / 4%) !important;
+  --x-white-05: rgb(var(--mmx-ink) / 5%) !important;
+  --x-white-06: rgb(var(--mmx-ink) / 6%) !important;
+  --x-white-07: rgb(var(--mmx-ink) / 7%) !important;
+  --x-white-08: rgb(var(--mmx-ink) / 8%) !important;
+  --x-white-09: rgb(var(--mmx-ink) / 9%) !important;
+  --x-white-10: rgb(var(--mmx-ink) / 10%) !important;
+  --x-white-15: rgb(var(--mmx-ink) / 15%) !important;
+  --x-white-20: rgb(var(--mmx-ink) / 20%) !important;
+  --x-white-30: rgb(var(--mmx-ink) / 30%) !important;
+  --x-white-40: rgb(var(--mmx-ink) / 40%) !important;
+  --x-white-50: rgb(var(--mmx-ink) / 50%) !important;
+  --x-white-60: rgb(var(--mmx-ink) / 60%) !important;
+  --x-white-70: rgb(var(--mmx-ink) / 70%) !important;
+  --x-white-80: rgb(var(--mmx-ink) / 80%) !important;
+  --x-white-85: rgb(var(--mmx-ink) / 85%) !important;
+  --x-white-90: rgb(var(--mmx-ink) / 90%) !important;
+  --x-white-95: rgb(var(--mmx-ink) / 95%) !important;
+  --x-black-00: rgb(var(--mmx-abyss) / 0%) !important;
+  --x-black-01: rgb(var(--mmx-abyss) / 1%) !important;
+  --x-black-02: rgb(var(--mmx-abyss) / 2%) !important;
+  --x-black-03: rgb(var(--mmx-abyss) / 3%) !important;
+  --x-black-04: rgb(var(--mmx-abyss) / 4%) !important;
+  --x-black-05: rgb(var(--mmx-abyss) / 5%) !important;
+  --x-black-06: rgb(var(--mmx-abyss) / 6%) !important;
+  --x-black-07: rgb(var(--mmx-abyss) / 7%) !important;
+  --x-black-08: rgb(var(--mmx-abyss) / 8%) !important;
+  --x-black-09: rgb(var(--mmx-abyss) / 9%) !important;
+  --x-black-10: rgb(var(--mmx-abyss) / 10%) !important;
+  --x-black-15: rgb(var(--mmx-abyss) / 15%) !important;
+  --x-black-20: rgb(var(--mmx-abyss) / 20%) !important;
+  --x-black-30: rgb(var(--mmx-abyss) / 30%) !important;
+  --x-black-40: rgb(var(--mmx-abyss) / 40%) !important;
+  --x-black-50: rgb(var(--mmx-abyss) / 50%) !important;
+  --x-black-60: rgb(var(--mmx-abyss) / 60%) !important;
+  --x-black-70: rgb(var(--mmx-abyss) / 70%) !important;
+  --x-black-80: rgb(var(--mmx-abyss) / 80%) !important;
+  --x-black-85: rgb(var(--mmx-abyss) / 85%) !important;
+  --x-black-90: rgb(var(--mmx-abyss) / 90%) !important;
+  --x-black-95: rgb(var(--mmx-abyss) / 95%) !important;
 
   /* Neutral ramp, lightest to darkest, tinted navy. */
   --x-neutral-000: #e9eef1 !important;
@@ -202,7 +262,7 @@
   --x-blue-050: #1a2542 !important;
   --x-blue-100: #23335a !important;
   --x-blue-200: #344a7a !important;
-  --x-blue-300: #4b6599 !important;
+  --x-blue-300: #486294 !important;
   --x-blue-400: #6a86b8 !important;
   --x-blue-500: var(--mmx-link) !important;
   --x-blue-600: var(--mmx-link-hover) !important;
@@ -223,569 +283,394 @@
   --x-red-500: var(--mmx-danger) !important;
   --x-red-600: var(--mmx-danger-hover) !important;
   --x-red-700: #f0b5ad !important;
+
+  /* The rest of each ramp is mixed from the same accents, and every ramp
+     runs one way, each step lighter than the one before. The dark steps
+     are the accent mixed into the page: X writes its primary text on
+     them, up to 300, so none is lighter than that text can be read on.
+     The light steps are the ramp's lightest named shade mixed into the
+     text color. Plum (creator subscriptions) follows likes, purple
+     follows blue, teal follows green, and yellow and orange the gold.
+     Every step X names is given, used today or not, so that none of X's
+     own colors is left to show through. */
+  --x-plum-000: color-mix(in srgb, var(--mmx-like) 10%, var(--mmx-base)) !important;
+  --x-plum-050: color-mix(in srgb, var(--mmx-like) 16%, var(--mmx-base)) !important;
+  --x-plum-100: color-mix(in srgb, var(--mmx-like) 28%, var(--mmx-base)) !important;
+  --x-plum-200: color-mix(in srgb, var(--mmx-like) 38%, var(--mmx-base)) !important;
+  --x-plum-300: color-mix(in srgb, var(--mmx-like) 50%, var(--mmx-base)) !important;
+  --x-plum-400: #c27d6b !important;
+  --x-plum-500: var(--mmx-like) !important;
+  --x-plum-600: var(--mmx-like-hover) !important;
+  --x-plum-700: color-mix(in srgb, var(--mmx-like-hover) 82%, var(--mmx-text)) !important;
+  --x-plum-800: color-mix(in srgb, var(--mmx-like-hover) 62%, var(--mmx-text)) !important;
+  --x-plum-900: color-mix(in srgb, var(--mmx-like-hover) 45%, var(--mmx-text)) !important;
+  --x-plum-1000: color-mix(in srgb, var(--mmx-like-hover) 28%, var(--mmx-text)) !important;
+  --x-plum-1100: color-mix(in srgb, var(--mmx-like-hover) 10%, var(--mmx-text)) !important;
+  --x-magenta-000: var(--x-plum-000) !important;
+  --x-magenta-050: var(--x-plum-050) !important;
+  --x-magenta-100: var(--x-plum-100) !important;
+  --x-magenta-200: var(--x-plum-200) !important;
+  --x-magenta-300: var(--x-plum-300) !important;
+  --x-magenta-700: var(--x-plum-700) !important;
+  --x-magenta-800: var(--x-plum-800) !important;
+  --x-magenta-900: var(--x-plum-900) !important;
+  --x-magenta-1000: var(--x-plum-1000) !important;
+  --x-magenta-1100: var(--x-plum-1100) !important;
+  --x-green-000: color-mix(in srgb, var(--mmx-repost) 10%, var(--mmx-base)) !important;
+  --x-green-050: color-mix(in srgb, var(--mmx-repost) 16%, var(--mmx-base)) !important;
+  --x-green-100: color-mix(in srgb, var(--mmx-repost) 28%, var(--mmx-base)) !important;
+  --x-green-200: color-mix(in srgb, var(--mmx-repost) 38%, var(--mmx-base)) !important;
+  --x-green-300: color-mix(in srgb, var(--mmx-repost) 50%, var(--mmx-base)) !important;
+  --x-green-700: color-mix(in srgb, var(--x-green-600) 82%, var(--mmx-text)) !important;
+  --x-green-800: color-mix(in srgb, var(--x-green-600) 62%, var(--mmx-text)) !important;
+  --x-green-900: color-mix(in srgb, var(--x-green-600) 45%, var(--mmx-text)) !important;
+  --x-green-1000: color-mix(in srgb, var(--x-green-600) 28%, var(--mmx-text)) !important;
+  --x-green-1100: color-mix(in srgb, var(--x-green-600) 10%, var(--mmx-text)) !important;
+  --x-red-000: color-mix(in srgb, var(--mmx-danger) 10%, var(--mmx-base)) !important;
+  --x-red-200: color-mix(in srgb, var(--mmx-danger) 38%, var(--mmx-base)) !important;
+  --x-red-300: color-mix(in srgb, var(--mmx-danger) 50%, var(--mmx-base)) !important;
+  --x-red-800: color-mix(in srgb, var(--x-red-700) 62%, var(--mmx-text)) !important;
+  --x-red-900: color-mix(in srgb, var(--x-red-700) 45%, var(--mmx-text)) !important;
+  --x-red-1000: color-mix(in srgb, var(--x-red-700) 28%, var(--mmx-text)) !important;
+  --x-red-1100: color-mix(in srgb, var(--x-red-700) 10%, var(--mmx-text)) !important;
+  --x-purple-000: var(--x-blue-000) !important;
+  --x-purple-050: var(--x-blue-050) !important;
+  --x-purple-100: var(--x-blue-100) !important;
+  --x-purple-200: var(--x-blue-200) !important;
+  --x-purple-300: var(--x-blue-300) !important;
+  --x-purple-400: var(--x-blue-400) !important;
+  --x-purple-500: var(--mmx-link) !important;
+  --x-purple-600: var(--mmx-link-hover) !important;
+  --x-purple-700: var(--x-blue-700) !important;
+  --x-purple-800: var(--x-blue-800) !important;
+  --x-purple-900: var(--x-blue-900) !important;
+  --x-purple-1000: var(--x-blue-1000) !important;
+  --x-purple-1100: var(--x-blue-1100) !important;
+  --x-orange-000: color-mix(in srgb, var(--mmx-accent) 10%, var(--mmx-base)) !important;
+  --x-orange-050: color-mix(in srgb, var(--mmx-accent) 16%, var(--mmx-base)) !important;
+  --x-orange-100: color-mix(in srgb, var(--mmx-accent) 28%, var(--mmx-base)) !important;
+  --x-orange-200: color-mix(in srgb, var(--mmx-accent) 38%, var(--mmx-base)) !important;
+  --x-orange-300: color-mix(in srgb, var(--mmx-accent) 50%, var(--mmx-base)) !important;
+  --x-orange-400: color-mix(in srgb, var(--mmx-accent) 80%, var(--mmx-base)) !important;
+  --x-orange-500: var(--mmx-accent) !important;
+  --x-orange-600: var(--mmx-accent-hover) !important;
+  --x-orange-700: var(--mmx-accent-pressed) !important;
+  --x-orange-800: color-mix(in srgb, var(--mmx-accent-pressed) 62%, var(--mmx-text)) !important;
+  --x-orange-900: color-mix(in srgb, var(--mmx-accent-pressed) 45%, var(--mmx-text)) !important;
+  --x-orange-1000: color-mix(in srgb, var(--mmx-accent-pressed) 28%, var(--mmx-text)) !important;
+  --x-orange-1100: color-mix(in srgb, var(--mmx-accent-pressed) 10%, var(--mmx-text)) !important;
+  --x-yellow-000: var(--x-orange-000) !important;
+  --x-yellow-050: var(--x-orange-050) !important;
+  --x-yellow-100: var(--x-orange-100) !important;
+  --x-yellow-200: var(--x-orange-200) !important;
+  --x-yellow-300: var(--x-orange-300) !important;
+  --x-yellow-400: var(--x-orange-400) !important;
+  --x-yellow-500: var(--x-orange-500) !important;
+  --x-yellow-600: var(--x-orange-600) !important;
+  --x-yellow-700: var(--x-orange-700) !important;
+  --x-yellow-800: var(--x-orange-800) !important;
+  --x-yellow-900: var(--x-orange-900) !important;
+  --x-yellow-1000: var(--x-orange-1000) !important;
+  --x-yellow-1100: var(--x-orange-1100) !important;
+  --x-teal-000: var(--x-green-000) !important;
+  --x-teal-050: var(--x-green-050) !important;
+  --x-teal-100: var(--x-green-100) !important;
+  --x-teal-200: var(--x-green-200) !important;
+  --x-teal-300: var(--x-green-300) !important;
+  --x-teal-400: var(--x-green-400) !important;
+  --x-teal-500: var(--mmx-repost) !important;
+  --x-teal-600: var(--x-green-600) !important;
+  --x-teal-700: var(--x-green-700) !important;
+  --x-teal-800: var(--x-green-800) !important;
+  --x-teal-900: var(--x-green-900) !important;
+  --x-teal-1000: var(--x-green-1000) !important;
+  --x-teal-1100: var(--x-green-1100) !important;
 }
 
-/* The sign-in and onboarding screens keep their own short token list, as
-   HSL channels. Their literal colors are handled by recolor.js. */
+/* The sign-in screens, Creator Studio and some cards inside pages (scores,
+   trends) come from a second system with its own short token list, as HSL
+   channels. Each is a palette color, written closely enough to come out as
+   exactly that color. Their literal colors are handled by recolor.js, which
+   also has to know what a fill written through one of these tokens comes
+   to: the list is declared on its stylesheet element too, where it reads
+   them. */
 .jetfuel-style-root,
-.jf-element[data-theme] {
+.jf-element[data-theme],
+#xm-recolor {
   --color-background: 224 45% 13% !important;
-  --color-text: 194 21% 88% !important;
-  --color-gray-100: 194 21% 88% !important;
+  --color-text: 193.8 20.6% 87.6% !important;
+  --color-gray-100: 193.8 20.6% 87.6% !important;
   --color-gray-200: 204 20% 80% !important;
   --color-gray-300: 209 20% 72% !important;
   --color-gray-400: 209 20% 72% !important;
   --color-gray-500: 216 19% 54% !important;
-  --color-blue-100: 222 32% 25% !important;
-  --color-blue-200: 219 28% 28% !important;
-  --color-blue-500: 217 47% 68% !important;
-  --color-red-500: 6 62% 68% !important;
+  --color-blue-100: 222 31.7% 24.7% !important;
+  --color-blue-200: 219 27.8% 28.2% !important;
+  --color-blue-500: 216.8 46.6% 68.4% !important;
+  --color-red-500: 6.5 62.2% 67.8% !important;
   --color-green-500: 172 29% 59% !important;
   --color-drop-shadow: 5 8 18 !important;
 }
 
-/* ---------- 2. Both frontends ---------- */
+/* Its sheet of buttons takes its fills from X's tokens. The palette's
+   primary button is light in every theme, so its label is the dark one, as
+   on every other filled button. A label X writes in white, on this sheet's
+   red button or anywhere else in the second system, is answered by
+   recolor.js from the fill it stands on. */
+.jetfuel-style-root .jf-tray {
+  --jf-tray-btn-primary-fg: var(--mmx-on-accent) !important;
+}
 
-html,
-body {
+/* ---------- 2. Page and typeface ---------- */
+
+html:where([data-app-env], :has(> body > #react-root)),
+html:where([data-app-env], :has(> body > #react-root)) body {
   background-color: var(--mmx-base) !important;
   color: var(--mmx-text) !important;
 }
 
-body {
+html:where([data-app-env], :has(> body > #react-root)) body {
   background-image: radial-gradient(ellipse 95% 75% at 14% -8%, var(--mmx-glow), transparent 78%) !important;
   background-attachment: fixed !important;
 }
 
-body, body *:not(svg):not(path):not(video):not(canvas) {
+html:where([data-app-env], :has(> body > #react-root)) body,
+html:where([data-app-env], :has(> body > #react-root)) body *:not(svg):not(path):not(video):not(canvas) {
   font-family: var(--mmx-font) !important;
 }
 
-::placeholder {
+/* The palette's muted is the dimmer of its two text colors already. Where X
+   halves a placeholder on top of its color, it is shown at full strength. */
+:root:where([data-app-env], :has(> body > #react-root)) ::placeholder {
   color: var(--mmx-muted) !important;
-  opacity: 1;
+  opacity: 1 !important;
 }
 
-::selection {
+/* Selected text is the dark label on the accent, and neither rule here has
+   any weight: a selection X names itself (a class of its selection: kind,
+   on the element or around it) is X's to draw, in the page and in Chat's
+   shadow roots alike, whichever stylesheet comes last there. Where X names
+   the fill and not the text, the text keeps the color it has: the fill is
+   a tint it shows through, or none at all, or lies over text X has hidden. */
+:where(:root:where([data-app-env], :has(> body > #react-root))) ::selection {
   background: var(--mmx-accent-hover);
   color: var(--mmx-on-accent);
 }
 
-input,
-textarea {
-  color: var(--mmx-text) !important;
-  caret-color: var(--mmx-link) !important;
+:where(:root:where([data-app-env], :has(> body > #react-root))) :where([class*="selection:"])::selection,
+:where(:root:where([data-app-env], :has(> body > #react-root))) :where([class*="selection:"]) ::selection {
+  color: currentcolor;
+}
+
+/* A field's text is X's to color. This is what it takes where no class of
+   X's names a color for it. It has no weight, so any class of X's that does
+   comes first (X's reset does not: it is in a layer, and would only hand
+   the field its parent's color): X's tokens are the palette's already, and
+   a color written out is answered by recolor.js. Where X draws what is
+   typed itself (the composer, in a layer under the field with its links
+   and hashtags in the accent, or the boxes of a code), the field's own
+   text is clear, and has to stay so. So has a caret X has made clear: by a
+   class of its own, or by a rule recolor.js reads, which then sets
+   --mmx-caret to say so. */
+:where(:root:where([data-app-env], :has(> body > #react-root))) :is(input, textarea) {
+  color: var(--mmx-text);
+}
+
+:root:where([data-app-env], :has(> body > #react-root)) :is(input, textarea):not([class*="caret-transparent"]) {
+  caret-color: var(--mmx-caret, var(--mmx-link)) !important;
 }
 
 /* Chrome paints autofilled fields pale yellow with black text. */
-input:-webkit-autofill,
-textarea:-webkit-autofill {
+:root:where([data-app-env], :has(> body > #react-root)) :is(input, textarea):-webkit-autofill {
   -webkit-text-fill-color: var(--mmx-text) !important;
   box-shadow: 0 0 0 100px var(--mmx-raised) inset !important;
 }
 
-/* Thin, quiet scrollbars. */
-html {
-  scrollbar-color: var(--mmx-line) transparent;
+/* Thin, quiet scrollbars, on the page and on every box in it that scrolls.
+   X names colors of its own for some: on <body> in the older frontend, in
+   the second system's rules and in Chat's. Where a class of X's own asks
+   for a clear thumb or for one of its tokens (a thumb that shows only while
+   pointed at), the choice is X's and stays, for that box and for whatever
+   scrolls inside it: in there --mmx-scrollbar holds nothing, and the color
+   is left to come down from the box. The first rule is for the page alone.
+   The top of a shadow root is an element of the page, which the page's
+   rules have already answered, and what is inside it takes the color from
+   there. */
+html:where([data-app-env], :has(> body > #react-root)) {
+  --mmx-scrollbar: var(--mmx-line) transparent;
+  scrollbar-color: var(--mmx-scrollbar) !important;
 }
 
-/* ---------- 3. Older frontend: atomic classes and inline styles ---------- */
-
-#react-root, #react-root > div,
-[data-testid="primaryColumn"],
-[data-testid="sidebarColumn"],
-[data-testid="cellInnerDiv"],
-[data-testid="tweet"],
-#react-root [role="main"],
-#react-root [role="dialog"] {
-  background-color: var(--mmx-base) !important;
-  color: var(--mmx-text) !important;
+:root:where([data-app-env], :has(> body > #react-root)) *:not([class*="scrollbar-color:transparent"], [class*="scrollbar-color:var("]) {
+  scrollbar-color: var(--mmx-scrollbar, inherit) !important;
 }
 
-/* Page surfaces: white (light), navy (dim) and black (lights out). X stacks
-   several page-colored layers inside every panel, so each takes the surface
-   of the panel it sits in: --mmx-surface, set on popovers further down.
-   recolor.js applies the same rule to the atomic classes. White is the page
-   only in X's light theme; in its dark themes it is a light fill, below. */
-#react-root [style*="background-color: rgb(0, 0, 0)"],
-#react-root [style*="background-color: rgb(21, 32, 43)"],
-html:not([style*="color-scheme: dark"]) #react-root :is(
-  [style*="background-color: rgb(255, 255, 255)"],
-  [style*="background-color: rgb(247, 249, 249)"],
-  .r-14lw9ot) {
-  background-color: var(--mmx-surface, var(--mmx-base)) !important;
+:where(:root:where([data-app-env], :has(> body > #react-root))) :is([class*="scrollbar-color:transparent"], [class*="scrollbar-color:var("]) {
+  --mmx-scrollbar: initial;
 }
 
-/* Scrims: X darkens media and the photo viewer with translucent black. Use
-   the palette's deepest navy. An attribute selector cannot read the alpha,
-   so the near-opaque photo viewer backdrop is kept apart from the lighter
-   overlay buttons and badges. Faint black hover washes are answered further
-   down and override this. */
-#react-root :is(
-  [style*="background-color: rgba(0, 0, 0, 0."],
-  [style*="background-color: rgba(15, 20, 25, 0."]) {
-  background-color: color-mix(in srgb, var(--mmx-deep) 75%, transparent) !important;
+/* Keyboard focus. X rings most things itself, in the current frontend
+   through --x-ring. Whatever it leaves to the browser takes the same color
+   in place of the browser's own blue. Kept without any weight, in the page
+   and in a shadow root alike, so that any color X does name for an outline
+   wins. */
+:where(:root:where([data-app-env], :has(> body > #react-root))) :where(:focus-visible) {
+  outline-color: var(--mmx-link);
 }
 
-#react-root [style*="background-color: rgba(0, 0, 0, 0.9"] {
-  background-color: color-mix(in srgb, var(--mmx-deep) 92%, transparent) !important;
+/* ---------- 3. What no token reaches ---------- */
+
+/* The Post button is gold. X paints it as a primary button, like Follow, so
+   the primary tokens are pointed at gold on these buttons alone and their
+   hover and pressed states follow. In a composer the Post (or Reply) button
+   is the only one without a label of its own. Under a narrow window the
+   Post button is the round one that floats over the bar of tabs. */
+#sidebar-compose-post,
+[data-app-frame-nav] a[href="/compose/post"],
+:has(> nav[data-bottom-bar]) > button,
+form:has(textarea) button[data-slot="xds-button"]:not([aria-label]) {
+  --x-btn-primary: var(--mmx-accent) !important;
+  --x-btn-primary-hover: var(--mmx-accent-hover) !important;
+  --x-btn-primary-pressed: var(--mmx-accent-pressed) !important;
+  --x-fg-inverted: var(--mmx-on-accent) !important;
 }
 
-[data-testid="primaryColumn"] > div,
-[data-testid="sidebarColumn"] > div {
-  background-color: var(--mmx-base) !important;
-}
-
-/* Raised surfaces: cards, the search field, sidebar modules. X uses the same
-   one-step-above-the-page colors for a highlighted row inside a menu or
-   dropdown, so they take one step above the panel they sit in: --mmx-lift,
-   set on popovers further down. */
-#react-root [style*="background-color: rgb(22, 24, 28)"],
-#react-root [style*="background-color: rgb(32, 35, 39)"],
-#react-root [style*="background-color: rgb(30, 39, 50)"],
-#react-root [style*="background-color: rgb(39, 51, 64)"],
-html:not([style*="color-scheme: dark"]) #react-root :is(
-  [style*="background-color: rgb(239, 243, 244)"]:not([role="button"], button, a),
-  .r-x572qd) {
-  background-color: var(--mmx-lift, var(--mmx-raised)) !important;
-}
-
-/* The timeline header uses a translucent class rather than a solid surface.
-   Keep its translucency, with a Midnight tint. */
-[data-testid="primaryColumn"] .r-1e5uvyk {
-  background-color: rgb(var(--mmx-navy) / 92%) !important;
-}
-
-nav a,
-nav a span,
-nav svg,
-h1 svg,
-[data-testid="SearchBox_Search_Input_label"] svg {
-  color: var(--mmx-text) !important;
-}
-
-nav svg,
-h1 svg,
-[data-testid="SearchBox_Search_Input_label"] svg {
-  fill: currentColor !important;
-}
-
-[data-testid="primaryColumn"],
-[data-testid="sidebarColumn"],
-[data-testid="cellInnerDiv"],
-#react-root [role="tablist"],
-[data-testid="tweet"] {
-  border-color: var(--mmx-line) !important;
-}
-
-[data-testid="cellInnerDiv"] > div {
-  border-bottom-color: rgb(var(--mmx-ink) / 12%) !important;
-}
-
-#react-root [role="dialog"],
-[data-testid="Dropdown"] {
-  background-color: var(--mmx-raised) !important;
-  color: var(--mmx-text) !important;
-  border-color: var(--mmx-line) !important;
-}
-
-/* The search field and its suggestions are one raised panel. The input
-   itself stays clear, so it does not show as a slab inside the field. */
-#react-root form[role="search"] {
-  --mmx-surface: var(--mmx-raised);
-}
-
-#react-root form[role="search"] input {
-  background-color: transparent !important;
-}
-
-/* Text. */
-#react-root [style*="color: rgb(231, 233, 234)"],
-#react-root [style*="color: rgb(247, 249, 249)"],
-#react-root [style*="color: rgb(239, 243, 244)"],
-#react-root .r-54znze {
-  color: var(--mmx-text) !important;
-}
-
-/* Near-black text is the body text of X's light theme, and in its dark
-   themes the label on a light fill such as Follow. X writes the theme into
-   <html style> as color-scheme. The label rule has to hold in every state:
-   on hover and press X moves the fill to a class the button rules below
-   cannot see. */
-html:not([style*="color-scheme: dark"]) #react-root :is([style*="color: rgb(15, 20, 25)"], .r-18jsvk2) {
-  color: var(--mmx-text) !important;
-}
-
-html[style*="color-scheme: dark"] #react-root [style*="color: rgb(15, 20, 25)"] {
+/* X writes its fixed white on a fill, whatever the fill: a dark scrim over
+   a picture, or one of its accents at full strength (a confirm button that
+   deletes, a Subscribe button, a colored badge, the LIVE mark on a
+   picture). The palette's accents are light, so on those the label is the
+   dark one, as on gold. A fill is known by X's class for it. The 500 and
+   600 steps are the ones X writes a label on. The label is the fill's own
+   text, or an element inside it that X colors white or with its on-color
+   token. --mmx-label says the same to recolor.js, for a white label that
+   one of the stylesheets it answers writes inside such a fill. */
+:where(:root:where([data-app-env], :has(> body > #react-root))) :is([class~="bg-btn-destructive"], [class~="bg-blue-500"], [class~="bg-blue-600"], [class~="bg-purple-500"], [class~="bg-purple-600"], [class~="bg-green-500"], [class~="bg-green-600"], [class~="bg-teal-500"], [class~="bg-teal-600"], [class~="bg-magenta-500"], [class~="bg-magenta-600"], [class~="bg-plum-500"], [class~="bg-plum-600"], [class~="bg-red-500"], [class~="bg-red-600"], [class~="bg-orange-500"], [class~="bg-orange-600"], [class~="bg-yellow-500"], [class~="bg-yellow-600"]) {
+  --x-fg-on-color: var(--mmx-on-accent) !important;
+  --mmx-label: var(--mmx-on-accent) !important;
   color: var(--mmx-on-accent) !important;
 }
 
-#react-root [style*="color: rgb(113, 118, 123)"],
-#react-root [style*="color: rgb(139, 152, 165)"],
-#react-root [style*="color: rgb(83, 100, 113)"],
-#react-root .r-14j79pv {
+:where(:root:where([data-app-env], :has(> body > #react-root))) :is([class~="bg-btn-destructive"], [class~="bg-blue-500"], [class~="bg-blue-600"], [class~="bg-purple-500"], [class~="bg-purple-600"], [class~="bg-green-500"], [class~="bg-green-600"], [class~="bg-teal-500"], [class~="bg-teal-600"], [class~="bg-magenta-500"], [class~="bg-magenta-600"], [class~="bg-plum-500"], [class~="bg-plum-600"], [class~="bg-red-500"], [class~="bg-red-600"], [class~="bg-orange-500"], [class~="bg-orange-600"], [class~="bg-yellow-500"], [class~="bg-yellow-600"]) [class~="text-white"] {
+  color: var(--mmx-on-accent) !important;
+}
+
+/* X's switch is a white knob on a track, which takes one of its accents
+   while the switch is on. There the knob is the dark one, as a label is.
+   While it is off the track is half a step darker than X's: the light
+   knob stands out from it as much as the track does from the panel the
+   switch sits in. The second system has a switch of its own, built the
+   same way. Its track is one of X's grays whenever it is not the accent
+   (off, pointed at, or disabled), and recolor.js answers those with the
+   palette's line or its faint: on that track both are the off color. */
+:where(:root:where([data-app-env], :has(> body > #react-root))) [role="switch"][data-checked] > [class*="switch:bg-"] > [class~="bg-white"],
+.jetfuel-style-root .jf-toggle--on:not(.jf-toggle--disabled) .jf-toggle__thumb {
+  background-color: var(--mmx-on-accent) !important;
+}
+
+:where(:root:where([data-app-env], :has(> body > #react-root))) [role="switch"]:not([data-checked]) > [class*="switch:bg-"] {
+  background-color: color-mix(in srgb, var(--x-neutral-500), var(--x-neutral-600)) !important;
+}
+
+.jetfuel-style-root .jf-toggle__track {
+  --mmx-line: color-mix(in srgb, var(--x-neutral-500), var(--x-neutral-600));
+  --mmx-faint: color-mix(in srgb, var(--x-neutral-500), var(--x-neutral-600));
+}
+
+/* X fades the track from one color to the other over a fifth of a second,
+   while the knob slides. The knob's own color would change at once, and a
+   light knob cannot be told from an accent. So when a switch is turned off
+   the knob stays dark until the track has faded under it. */
+:where(:root:where([data-app-env], :has(> body > #react-root))) [role="switch"]:not([data-checked]) > [class*="switch:bg-"] > [class~="bg-white"],
+.jetfuel-style-root .jf-toggle:not(.jf-toggle--on) .jf-toggle__thumb {
+  transition-property: transform, translate, scale, rotate, background-color !important;
+  transition-duration: 0.2s, 0.2s, 0.2s, 0.2s, 0s !important;
+  transition-delay: 0s, 0s, 0s, 0s, 0.2s !important;
+}
+
+/* With nothing to post yet: a quiet raised navy, not faded gold. */
+form:has(textarea) button[data-slot="xds-button"]:not([aria-label]):is(:disabled, [aria-disabled="true"]) {
+  background-color: var(--mmx-raised) !important;
+  box-shadow: inset 0 0 0 1px var(--mmx-line) !important;
   color: var(--mmx-muted) !important;
-}
-
-[data-testid="tweetText"],
-[data-testid="tweetText"] * {
-  color: var(--mmx-text) !important;
-  line-height: 1.55 !important;
-}
-
-[data-testid="tweetText"] a,
-#react-root a[href^="/hashtag/"],
-#react-root a[href^="/search?"] {
-  color: var(--mmx-link) !important;
-}
-
-/* Rows and tabs: X's gray hover washes, in every theme. */
-#react-root [role="tab"]:hover,
-#react-root [style*="background-color: rgba(231, 233, 234, 0.1)"],
-#react-root [style*="background-color: rgba(239, 243, 244, 0.1)"],
-#react-root [style*="background-color: rgba(247, 249, 249, 0.1)"],
-#react-root [style*="background-color: rgba(255, 255, 255, 0.03)"],
-#react-root [style*="background-color: rgba(255, 255, 255, 0.1)"],
-#react-root [style*="background-color: rgba(15, 20, 25, 0.1)"],
-#react-root [style*="background-color: rgba(0, 0, 0, 0.03)"],
-#react-root :is(.r-1ydqjzz, .r-h9yrwi) {
-  background-color: var(--mmx-hover) !important;
-}
-
-#react-root [style*="background-color: rgba(231, 233, 234, 0.2)"],
-#react-root [style*="background-color: rgba(239, 243, 244, 0.2)"],
-#react-root [style*="background-color: rgba(255, 255, 255, 0.2)"],
-#react-root [style*="background-color: rgba(15, 20, 25, 0.2)"] {
-  background-color: var(--mmx-line) !important;
-}
-
-[data-testid="cellInnerDiv"]:hover,
-[data-testid="tweet"]:hover {
-  background-color: var(--mmx-base) !important;
-}
-
-[data-testid="cellInnerDiv"]:hover > div {
-  background-color: transparent !important;
-}
-
-/* X accent colors. X blue becomes Midnight slate blue, likes become coral,
-   reposts become teal. Only the compose Post button takes the gold fill. */
-#react-root [style*="color: rgb(29, 155, 240)"],
-#react-root .r-1cvl2hr,
-[data-testid="icon-verified"] {
-  color: var(--mmx-link) !important;
-}
-
-[data-testid="icon-verified"] {
-  fill: var(--mmx-link) !important;
-}
-
-/* Some icons carry X's accent colors as a literal fill on the path. */
-#react-root path:is([fill="#1D9BF0" i], [fill="#794BC4" i]) {
-  fill: var(--mmx-link) !important;
-}
-
-#react-root path[fill="#F91880" i] {
-  fill: var(--mmx-like) !important;
-}
-
-#react-root path[fill="#00BA7C" i] {
-  fill: var(--mmx-repost) !important;
-}
-
-/* Blue fills, at rest, hovered and pressed. */
-#react-root [style*="background-color: rgb(29, 155, 240)"],
-#react-root .r-l5o3uw {
-  background-color: var(--mmx-link) !important;
-}
-
-#react-root [style*="background-color: rgb(26, 140, 216)"],
-#react-root [style*="background-color: rgb(23, 124, 192)"] {
-  background-color: var(--mmx-link-hover) !important;
-}
-
-/* The track of a switch that is on: a light tint of X blue under the blue
-   thumb. */
-#react-root [style*="background-color: rgb(107, 201, 251)"] {
-  background-color: color-mix(in srgb, var(--mmx-link) 45%, var(--mmx-raised)) !important;
-}
-
-#react-root [style*="border-color: rgb(29, 155, 240)"],
-#react-root :is(.r-vhj8yc, .r-1kqyzh3, .r-1khm80z) {
-  border-color: var(--mmx-link) !important;
-}
-
-#react-root [style*="background-color: rgba(29, 155, 240, 0.1)"],
-#react-root [style*="background-color: rgba(29, 155, 240, 0.2)"],
-#react-root :is(.r-1peqgm7, .r-1w2mbsr, .r-r18ze4) {
-  background-color: rgb(137 166 212 / 14%) !important;
-}
-
-#react-root [style*="color: rgb(249, 24, 128)"],
-#react-root .r-vkub15,
-[data-testid="unlike"] {
-  color: var(--mmx-like) !important;
-}
-
-#react-root [style*="background-color: rgba(249, 24, 128, 0.1)"],
-#react-root [style*="background-color: rgba(249, 24, 128, 0.2)"] {
-  background-color: rgb(215 149 131 / 14%) !important;
-}
-
-#react-root [style*="color: rgb(0, 186, 124)"],
-#react-root .r-o6sn0f,
-[data-testid="unretweet"] {
-  color: var(--mmx-repost) !important;
-}
-
-#react-root [style*="background-color: rgba(0, 186, 124, 0.1)"],
-#react-root [style*="background-color: rgba(0, 186, 124, 0.2)"],
-#react-root .r-15azkrj {
-  background-color: rgb(120 181 173 / 14%) !important;
-}
-
-/* Filled buttons such as Follow: light in X's dark themes, dark in its light
-   theme. X swaps the inline fill on hover and press, so each state is listed;
-   the label stays navy in all of them. */
-#react-root :is(button, a, [role="button"]):is(
-  [style*="background-color: rgb(239, 243, 244)"],
-  [style*="background-color: rgb(15, 20, 25)"]),
-html[style*="color-scheme: dark"] #react-root :is(
-  [style*="background-color: rgb(239, 243, 244)"],
-  [style*="background-color: rgb(247, 249, 249)"],
-  [style*="background-color: rgb(255, 255, 255)"]),
-html:not([style*="color-scheme: dark"]) #react-root .r-1m3jxhj {
-  background-color: var(--mmx-text) !important;
-  border-color: transparent !important;
-}
-
-#react-root [style*="background-color: rgb(215, 219, 220)"],
-#react-root [style*="background-color: rgb(39, 44, 48)"] {
-  background-color: var(--mmx-text-hover) !important;
-  border-color: transparent !important;
-}
-
-#react-root [style*="background-color: rgb(191, 195, 196)"],
-#react-root [style*="background-color: rgb(63, 67, 71)"] {
-  background-color: var(--mmx-text-pressed) !important;
-  border-color: transparent !important;
-}
-
-#react-root :is(button, a, [role="button"]):is(
-  [style*="background-color: rgb(239, 243, 244)"],
-  [style*="background-color: rgb(15, 20, 25)"]) *,
-#react-root :is(
-  [style*="background-color: rgb(215, 219, 220)"],
-  [style*="background-color: rgb(39, 44, 48)"],
-  [style*="background-color: rgb(191, 195, 196)"],
-  [style*="background-color: rgb(63, 67, 71)"]) *,
-html[style*="color-scheme: dark"] #react-root :is(
-  [style*="background-color: rgb(239, 243, 244)"],
-  [style*="background-color: rgb(247, 249, 249)"],
-  [style*="background-color: rgb(255, 255, 255)"]) *,
-html:not([style*="color-scheme: dark"]) #react-root .r-1m3jxhj * {
-  color: var(--mmx-on-accent) !important;
-}
-
-/* Outline buttons such as Edit profile and Following. */
-#react-root [style*="border-color: rgb(207, 217, 222)"],
-#react-root [style*="border-color: rgb(83, 100, 113)"],
-#react-root [style*="border-color: rgb(47, 51, 54)"],
-#react-root [style*="border-color: rgb(56, 68, 77)"],
-#react-root [style*="border-color: rgba(15, 20, 25, 0.1)"] {
-  border-color: var(--mmx-line) !important;
-}
-
-/* Unfollow and other destructive hover states. */
-#react-root [style*="border-color: rgb(103, 7, 15)"],
-#react-root [style*="border-color: rgb(253, 201, 206)"] {
-  border-color: rgb(224 133 122 / 55%) !important;
-}
-
-#react-root [style*="background-color: rgba(244, 33, 46, 0.1)"],
-#react-root [style*="background-color: rgba(244, 33, 46, 0.2)"] {
-  background-color: rgb(224 133 122 / 14%) !important;
-}
-
-#react-root [style*="color: rgb(244, 33, 46)"] {
-  color: var(--mmx-danger) !important;
-}
-
-#react-root [style*="background-color: rgb(244, 33, 46)"] {
-  background-color: var(--mmx-danger) !important;
-}
-
-#react-root [style*="background-color: rgb(220, 30, 41)"],
-#react-root [style*="background-color: rgb(195, 26, 37)"] {
-  background-color: var(--mmx-danger-hover) !important;
-}
-
-#react-root :is(
-  [style*="background-color: rgb(244, 33, 46)"],
-  [style*="background-color: rgb(220, 30, 41)"],
-  [style*="background-color: rgb(195, 26, 37)"]) * {
-  color: var(--mmx-on-accent) !important;
-}
-
-/* The Post button. X paints it as a filled button, so these rules repeat the
-   filled-button selectors' weight (html, an id and two attributes) to outrank
-   them, and come after them. */
-html #react-root :is(a, button, [role="button"]):is(
-  [data-testid="SideNav_NewTweet_Button"],
-  [data-testid="tweetButtonInline"],
-  [data-testid="tweetButton"]) {
-  background-color: var(--mmx-accent) !important;
-  border-color: transparent !important;
-}
-
-html #react-root :is(a, button, [role="button"]):is(
-  [data-testid="SideNav_NewTweet_Button"],
-  [data-testid="tweetButtonInline"],
-  [data-testid="tweetButton"]):hover {
-  background-color: var(--mmx-accent-hover) !important;
-}
-
-html #react-root :is(a, button, [role="button"]):is(
-  [data-testid="SideNav_NewTweet_Button"],
-  [data-testid="tweetButtonInline"],
-  [data-testid="tweetButton"]):active {
-  background-color: var(--mmx-accent-pressed) !important;
-}
-
-html #react-root :is(a, button, [role="button"]):is(
-  [data-testid="SideNav_NewTweet_Button"],
-  [data-testid="tweetButtonInline"],
-  [data-testid="tweetButton"]) * {
-  color: var(--mmx-on-accent) !important;
-}
-
-/* Disabled Post button: a quiet raised navy, not half-transparent gold. */
-html #react-root :is(a, button, [role="button"]):is(
-  [data-testid="tweetButtonInline"],
-  [data-testid="tweetButton"]):is([disabled], [aria-disabled="true"]) {
-  background-color: var(--mmx-raised) !important;
-  border: 1px solid var(--mmx-line) !important;
   opacity: 1 !important;
 }
 
-html #react-root :is(a, button, [role="button"]):is(
-  [data-testid="tweetButtonInline"],
-  [data-testid="tweetButton"]):is([disabled], [aria-disabled="true"]) * {
-  color: var(--mmx-muted) !important;
+/* Menus, search suggestions, hover cards and popovers float on a raised
+   surface, where X's faint hover wash barely shows. A highlighted row steps
+   up to the palette's hover color. */
+[data-base-ui-portal] [data-side] {
+  --x-hover-subtle: var(--mmx-hover);
 }
 
-/* Borders and dividers painted through atomic classes. */
-#react-root :is(.r-jxzhtn, .r-1ets6dv, .r-1d6w8o1, .r-1mr45hq, .r-1ccsd61,
-  .r-113pe33, .r-1lsmntn, .r-1dgieki, .r-j5o65s, .r-1wo6uvp),
-#react-root [style*="border-bottom: 2px solid rgb(15, 20, 25)"] {
-  border-color: var(--mmx-line) !important;
+/* The verified badge is drawn from a shared icon whose blue is written into
+   the drawing. Business gold stays. */
+symbol#icon-verified-premium-color path[fill="#1d9bf0" i] {
+  fill: var(--mmx-link) !important;
 }
 
-#react-root :is(.r-1sw30gj, .r-1bimlpy) {
-  background-color: var(--mmx-line) !important;
+symbol#icon-verified-government-color path[fill="#829aab" i] {
+  fill: var(--mmx-muted) !important;
 }
 
-/* Menus, hover cards and popovers: lift them off the page with a raised
-   surface, a quiet border and a dark shadow in place of X's light glow. */
-#react-root [role="menu"],
-[data-testid="HoverCard"],
-[data-testid="Dropdown"],
-[data-testid="typeaheadDropdown"] {
-  background-color: var(--mmx-raised) !important;
-  border: 1px solid var(--mmx-line) !important;
-  box-shadow: 0 12px 32px rgb(var(--mmx-shadow) / 55%) !important;
+/* Post text, in a timeline and on a post's own page. The language attribute
+   tells it apart from names and bios. Nothing in the selector is X's alone,
+   so it asks for X's app. */
+:root:where([data-app-env], :has(> body > #react-root)) article div[lang][dir="auto"] {
+  line-height: 1.55 !important;
 }
 
-/* Every page-colored layer inside a popover or dialog takes its surface. */
-#react-root :is([role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"]),
-[data-testid="HoverCard"],
-[data-testid="Dropdown"],
-[data-testid="typeaheadDropdown"],
-[data-testid="toast"] {
+/* The photo viewer's round buttons turn a literal gray when hovered or
+   pressed. X names the color only in the class itself. */
+[class*="hover:bg-[rgb(26_26_26/0.75)]"]:hover {
+  background-color: color-mix(in srgb, var(--mmx-hover) 75%, transparent) !important;
+}
+
+[class*="active:bg-[rgb(51_51_51/0.75)]"]:active {
+  background-color: color-mix(in srgb, var(--mmx-line) 75%, transparent) !important;
+}
+
+/* Explore's lead story darkens its picture with a literal black, named the
+   same way. */
+[class*="rgba(0,0,0,0.7)_75%"] {
+  background-image: linear-gradient(transparent 0%, transparent 25%, rgb(var(--mmx-abyss) / 70%) 75%, rgb(var(--mmx-abyss) / 80%) 100%) !important;
+}
+
+/* ---------- 4. The older frontend ---------- */
+
+/* It has no tokens: each color is a class of its own, which recolor.js
+   answers. It stacks several page-colored layers inside every panel, so
+   inside a floating panel each of them takes the panel's surface, and a
+   highlighted row steps up from it. A popover (the account switcher) is a
+   panel with no role of its own, and its rows are menu items outside any
+   menu. */
+#react-root :is([role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"], [data-testid="HoverCard"]) {
   --mmx-surface: var(--mmx-raised);
 }
 
-/* Inside a floating panel, X marks the highlighted row with its
-   one-step-above-the-page color, which it also uses for the panel's own
-   sheet. The sheet stays raised; everything in it steps up to hover. */
-#react-root :is([role="menu"], [role="listbox"]),
-[data-testid="HoverCard"],
-[data-testid="Dropdown"],
-[data-testid="typeaheadDropdown"] {
-  --mmx-lift: var(--mmx-raised);
-}
-
-#react-root :is([role="menu"], [role="listbox"]) > *,
-:is([data-testid="HoverCard"], [data-testid="Dropdown"], [data-testid="typeaheadDropdown"]) > * {
+#react-root :is(:is([role="menu"], [role="listbox"]) > *, [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]) {
   --mmx-lift: var(--mmx-hover);
 }
 
-#react-root [role="menu"] [role="menuitem"]:hover,
-[data-testid="Dropdown"] [role="menuitem"]:hover,
-[data-testid="typeaheadDropdown"] [role="option"]:hover,
-[data-testid="typeaheadDropdown"] [data-testid="typeaheadResult"]:hover {
-  background-color: var(--mmx-hover) !important;
+/* A popover's pointer is a drawing in the popover's own color, which X
+   gives it as a text color. */
+#react-root [data-testid="HoverCard"] > svg {
+  color: var(--mmx-raised) !important;
 }
 
-/* Filled slate-blue pills and badges (new posts pill, unread counts) carry
-   white text in X. White on slate fails contrast, so use navy. */
-#react-root .r-l5o3uw,
-#react-root .r-l5o3uw *,
-[data-testid="pillLabel"],
-[data-testid="pillLabel"] *,
-#react-root :is(
-  [style*="background-color: rgb(29, 155, 240)"],
-  [style*="background-color: rgb(26, 140, 216)"],
-  [style*="background-color: rgb(23, 124, 192)"]) * {
-  color: var(--mmx-on-accent) !important;
-}
-
-header[role="banner"] nav a svg + div[aria-label] {
-  border-color: var(--mmx-base) !important;
-}
-
-/* Composer placeholder. */
-.public-DraftEditorPlaceholder-inner {
-  color: var(--mmx-muted) !important;
-}
-
-/* Empty profile banner and image placeholders. */
-#react-root [style*="background-color: rgb(207, 217, 222)"],
-#react-root [style*="background-color: rgb(51, 54, 57)"],
-#react-root [style*="background-color: rgb(61, 84, 102)"] {
-  background-color: var(--mmx-glow) !important;
-}
-
-/* Toasts. */
-[data-testid="toast"] {
-  background-color: var(--mmx-glow) !important;
-  border: 1px solid var(--mmx-line) !important;
-  color: var(--mmx-text) !important;
-}
-
-[data-testid="toast"] > div:first-child,
-[data-testid="toast"] > div:first-child * {
-  color: var(--mmx-text) !important;
-}
-
-[data-testid="toast"] > div:last-child button,
-[data-testid="toast"] > div:last-child button * {
-  color: var(--mmx-accent-hover) !important;
-}
-
-/* The volume track uses X's white media controls, which the general surface
-   rule above would otherwise turn navy. Keep this control gold. */
-[data-testid="videoComponent"] :is([aria-label="Mute"], [aria-label="Unmute"]),
-[data-testid="videoComponent"] :is([aria-label="Mute"], [aria-label="Unmute"]) svg {
-  color: var(--mmx-accent-hover) !important;
-  fill: currentColor !important;
-}
-
-[data-testid="videoComponent"] div:has(> [aria-label="Volume slider"]) {
-  background-color: rgb(175 144 77 / 35%) !important;
-}
-
-[data-testid="videoComponent"] div:has(> [aria-label="Volume slider"]) > .r-1pz39u2,
-[data-testid="videoComponent"] [aria-label="Volume slider"] > div {
+/* Its Post button, gold as in the current frontend. X writes the fill onto
+   the button at rest and names it by a class while hovered or pressed. */
+#react-root a[href="/compose/post"] {
   background-color: var(--mmx-accent) !important;
+}
+
+#react-root a[href="/compose/post"]:hover {
+  background-color: var(--mmx-accent-hover) !important;
+}
+
+#react-root a[href="/compose/post"]:active {
+  background-color: var(--mmx-accent-pressed) !important;
+}
+
+#react-root a[href="/compose/post"] * {
+  color: var(--mmx-on-accent) !important;
 }

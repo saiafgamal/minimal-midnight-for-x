@@ -1,181 +1,321 @@
-/* Layout features, ported from Minimal Theme for Twitter / X.
+/* Layout features, after Minimal Theme for Twitter / X.
    Minimal Theme: MIT license, Copyright (c) 2022 Mailbrew Inc.
-   Each rule keys off a data-xm-* attribute that features.js sets on <html>. */
+   Each rule keys off a data-xm-* attribute that features.js sets: on <html>
+   for each setting and for what it has found out about the page, and on a
+   narrow window's bar of tabs and the hidden ones among them.
+
+   X's page, which these rules are written against:
+
+     [data-app-frame]
+       div                        outer grid: navigation | content
+         [data-app-frame-nav]     the side navigation
+         div                      content grid: main | aside
+           main                   the timeline column
+           aside                  the right column (two-column pages only)
+       div                        under a narrow window, in place of the side
+                                  navigation: a Post button over a bar of
+                                  tabs, nav[data-bottom-bar]
+     [data-slot="xds-dock"]       the Grok and Chat launchers, bottom right
+
+   Selectors use X's data attributes, element names and link targets. Its
+   labels and aria-labels change with the interface language, and its class
+   names are generated, so neither is relied on. The one label used is X's
+   own name on its logo, which no language changes. */
+
+/* The side navigation is 256px wide with labels and 72px without. X shows
+   labels from 1280px up. */
+html[data-app-env] {
+  --xm-rail-width: 72px;
+}
+
+@media (width >= 1280px) {
+  html[data-xm-nav-labels="always"] {
+    --xm-rail-width: 256px;
+  }
+}
 
 /* ---------- Timeline ---------- */
 
-/* Minimal layout: timeline beside the navigation, no right sidebar, floating Post button,
-   no messages drawer. */
-html[data-xm-minimal-layout="on"] [data-testid="DMDrawer"],
-html[data-xm-minimal-layout="on"] [data-testid="chat-drawer-root"] {
-  visibility: hidden !important;
+/* Minimal layout: the timeline sits beside the navigation at the chosen
+   width, with no right column and a floating Post button. */
+html[data-xm-minimal-layout="on"] [data-app-frame] {
+  --x-main-column-width: var(--xm-timeline-width, 700px) !important;
 }
 
-@media (min-width: 1000px) {
-  /* The timeline sits next to the left navigation. */
-  html[data-xm-minimal-layout="on"] main[role="main"] {
-    align-items: flex-start !important;
-    overflow-x: clip !important;
+/* X caps the list of posts at 600px inside the column. */
+html[data-xm-minimal-layout="on"] [data-app-frame] main {
+  --x-timeline-max-width: 100% !important;
+}
+
+@media (width >= 1024px) {
+  /* X caps the page at 1024px, or 1280px in a wide window, which a wide
+     timeline with a right column beside it does not fit. */
+  html[data-xm-minimal-layout="on"] [data-app-frame]:has(> div > [data-app-frame-nav] + div > aside) {
+    max-width: none !important;
   }
 
-  html[data-xm-minimal-layout="on"] [data-testid="primaryColumn"] {
-    width: var(--xm-timeline-width, 700px) !important;
-    max-width: var(--xm-timeline-width, 700px) !important;
-    margin: 0 !important;
+  /* Only pages that have a right column. Chat, Grok and Articles fill the
+     content area and are left as they are. The right column keeps a track
+     of --xm-aside-width, which is zero unless something is shown in it. */
+  html[data-xm-minimal-layout="on"] [data-app-frame] > div:has(> [data-app-frame-nav] + div > aside) {
+    grid-template-columns: auto minmax(0, calc(var(--x-main-column-width) + var(--xm-aside-width, 0px))) !important;
   }
 
-  html[data-xm-minimal-layout="on"] [data-testid="primaryColumn"] > div > div:last-child,
-  html[data-xm-minimal-layout="on"] [data-testid="primaryColumn"] > div > div:last-child div:not([data-testid="dm-message-list-container"] *) {
-    max-width: unset !important;
+  html[data-xm-minimal-layout="on"] [data-app-frame-nav] + div:has(> aside) {
+    grid-template-columns: minmax(0, var(--x-main-column-width)) var(--xm-aside-width, 0px) !important;
   }
 
-  html[data-xm-minimal-layout="on"] header[role="banner"] {
-    align-items: flex-start !important;
+  /* Hidden, not removed: the search box inside it can still float. */
+  html[data-xm-minimal-layout="on"] [data-app-frame-nav] + div > aside {
+    min-width: 0 !important;
+    visibility: var(--xm-aside-visibility, hidden) !important;
   }
 
-  html[data-xm-minimal-layout="on"] header[role="banner"] > div > div > div > div:first-child {
+  /* Two things keep the right column, and nothing else in it: search
+     results their filters and, signed out, every page its sign-in card,
+     which is the only way to sign in from there. The card is the one that
+     offers to sign up: a Follow button, signed out, links to signing in. */
+  html[data-xm-minimal-layout="on"] [data-app-frame] > div:has(> [data-app-frame-nav] + div > aside a:is([href^="/search-advanced"], [href^="/i/jf/onboarding/"][href*="mode=signup"])) {
+    --xm-aside-width: 332px;
+    --xm-aside-visibility: visible;
+  }
+
+  html[data-xm-minimal-layout="on"]:not([data-xm-trends-home-timeline="on"][data-xm-page="home"]) [data-app-frame-nav] + div > aside :is(section, nav):not(section section, :has(a:is([href^="/search-advanced"], [href^="/i/jf/onboarding/"][href*="mode=signup"]))),
+  html[data-xm-minimal-layout="on"][data-xm-trends-home-timeline="on"][data-xm-page="home"] [data-app-frame-nav] + div > aside :is(section, nav):not(section section, :has(a:is([href^="/search-advanced"], [href^="/i/jf/onboarding/"][href*="mode=signup"])), :has([data-href*="src=trend_click"])) {
+    display: none !important;
+  }
+
+  /* In a short window the cards in the right column stop above the Post
+     button and scroll inside. --xm-stack is the height the button and the
+     launchers take at the bottom. The clamp() is a switch: it lifts the
+     limit once the margin beside the column is wide enough (120px over
+     both sides) for the button to sit clear of it. */
+  html[data-xm-minimal-layout="on"] [data-app-frame-nav] + div > aside > div > div:has(> :is(section, nav)) {
+    --xm-stack: calc(var(--xm-post-bottom, 20px) + 64px);
+    max-height: calc(100vh - var(--xm-stack) + clamp(0px, (100vw - var(--xm-rail-width) - var(--x-main-column-width) - var(--xm-aside-width, 0px) - 119px) * 1000, 10000px));
+  }
+
+  html[data-xm-minimal-layout="on"][data-xm-post-button="hide"] [data-app-frame-nav] + div > aside > div > div:has(> :is(section, nav)) {
+    --xm-stack: var(--xm-post-bottom, 20px);
+  }
+
+  html[data-xm-minimal-layout="on"] [data-app-frame-nav] + div > aside :is(section, nav):not(section section) {
     flex-shrink: 1 !important;
+    min-height: 0;
     overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+}
+
+/* The search box floats top right while the right column is hidden. It
+   takes the room beside the timeline, down to its icon alone, and opens
+   when focused. */
+@media (width >= 1100px) {
+  /* Opened, it reaches over the page header, which is sticky and would
+     otherwise be drawn on top of it. */
+  html[data-xm-minimal-layout="on"] [data-app-frame-nav] + div > aside {
+    position: relative !important;
+    z-index: 21 !important;
   }
 
-  html[data-xm-minimal-layout="on"] header[role="banner"] > div > div > div {
-    overflow: visible !important;
-  }
-
-  html[data-xm-minimal-layout="on"] [data-testid="SideNav_NewTweet_Button"] {
-    position: fixed !important;
+  html[data-xm-minimal-layout="on"] [data-app-frame-nav] + div > aside form[role="search"] {
+    visibility: visible !important;
+    position: var(--xm-search-position, fixed) !important;
+    top: 12px !important;
     right: 16px !important;
-    bottom: 24px !important;
+    z-index: 30 !important;
+    width: var(--xm-search-width, clamp(40px, calc((100vw - var(--xm-rail-width) - var(--xm-timeline-width, 700px)) / 2 - 28px), 150px)) !important;
+    border-radius: 9999px !important;
+    background-color: var(--xm-search-fill, var(--mmx-base)) !important;
+    transition: width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  html[data-xm-minimal-layout="on"] [data-app-frame-nav] + div > aside form[role="search"]:focus-within {
+    width: var(--xm-search-width, 374px) !important;
+  }
+}
+
+/* Trends beside the home timeline: the right column returns, holding the
+   trends and, if shown, the search box. */
+@media (width >= 1265px) {
+  html[data-xm-minimal-layout="on"][data-xm-trends-home-timeline="on"][data-xm-page="home"] [data-app-frame] > div {
+    --xm-aside-width: 332px;
+    --xm-aside-visibility: visible;
+    --xm-search-position: static;
+    --xm-search-width: auto;
+    --xm-search-fill: transparent;
+  }
+}
+
+/* The Post button floats bottom right, above the Grok and Chat launchers
+   when either is shown. Where the room beside the page is narrower than the
+   button's usual margin, it moves out toward the window's edge. Left in
+   the navigation on pages without a right column, where the corner belongs
+   to the page (a chat's send button). */
+@media (width >= 1000px) {
+  html[data-xm-minimal-layout="on"] [data-app-frame] > div:has(> [data-app-frame-nav] + div > aside) #sidebar-compose-post {
+    --x-sidebar-expanded: 0 !important;
+    position: fixed !important;
+    right: clamp(4px, calc((100vw - var(--xm-rail-width) - var(--x-main-column-width) - var(--xm-aside-width, 0px)) / 2 - 56px), 20px) !important;
+    bottom: var(--xm-post-bottom, 20px) !important;
+    z-index: 39 !important;
+    width: 52px !important;
+    height: 52px !important;
     box-shadow: 0 8px 24px rgb(var(--mmx-shadow) / 45%) !important;
   }
 
-  html[data-xm-minimal-layout="on"]:not([data-xm-page="search"]) [data-testid="sidebarColumn"] {
-    visibility: hidden !important;
-    width: 0 !important;
-    margin: 0 !important;
+  /* The navigation is sticky, so the button is ranked inside it and the
+     navigation as a whole against the page. Raised, the button is drawn
+     over the timeline and still under a dialog. */
+  html[data-xm-minimal-layout="on"] [data-app-frame] > div:has(> [data-app-frame-nav] + div > aside) [data-app-frame-nav] > div {
+    z-index: 39 !important;
+  }
+
+  html[data-xm-minimal-layout="on"] [data-app-frame] > div:has(> [data-app-frame-nav] + div > aside) [data-rail-overflow] > div:has(> #sidebar-compose-post) {
     padding: 0 !important;
   }
 }
 
-/* The search box floats top right when the sidebar is hidden. */
-@media (min-width: 1100px) {
-  html[data-xm-minimal-layout="on"]:not([data-xm-page="search"]) [data-testid="sidebarColumn"] form[role="search"] {
-    visibility: visible !important;
-    position: fixed !important;
-    top: 12px !important;
-    right: 16px !important;
-    width: auto !important;
+/* An open menu lays an unseen layer over the page, so that a click outside
+   the menu only closes it. The layer has to cover the raised navigation
+   too. X's launchers (40) and the menu itself stay above it. */
+html:is([data-xm-minimal-layout="on"], [data-xm-nav-labels="hover"]) [data-base-ui-portal] > [data-base-ui-inert] {
+  z-index: 39 !important;
+}
+
+/* X shows the launchers from 1024px up, each 52px tall and 12px apart. */
+@media (width >= 1024px) {
+  html:is([data-xm-grok-drawer="show"], [data-xm-chat-drawer="show"]) {
+    --xm-post-bottom: 84px;
   }
 
-  html[data-xm-minimal-layout="on"]:not([data-xm-page="search"]) [data-testid="sidebarColumn"] form[role="search"] input[role="combobox"] {
-    width: 150px !important;
-  }
-
-  html[data-xm-minimal-layout="on"]:not([data-xm-page="search"]) [data-testid="sidebarColumn"] form[role="search"]:focus-within {
-    width: 374px !important;
-    backdrop-filter: blur(12px);
-  }
-
-  html[data-xm-minimal-layout="on"]:not([data-xm-page="search"]) [data-testid="sidebarColumn"] form[role="search"] input:focus {
-    width: 100% !important;
+  html[data-xm-grok-drawer="show"][data-xm-chat-drawer="show"] {
+    --xm-post-bottom: 148px;
   }
 }
 
-/* Trends float on the right of the home timeline. */
-@media (min-width: 1265px) {
-  html[data-xm-trends-home-timeline="on"][data-xm-page="home"]:not([data-xm-writer-mode="on"]) [data-testid="sidebarColumn"] section[aria-labelledby^="accessible-list-"] {
-    visibility: visible !important;
-    position: fixed !important;
-    right: 16px !important;
-    top: 70px !important;
-    width: 300px !important;
-    max-height: 78vh !important;
-    overflow: auto !important;
-    border: 1px solid var(--mmx-line) !important;
-    border-radius: 16px !important;
-    background-color: var(--mmx-raised) !important;
-  }
-
-  html[data-xm-trends-home-timeline="on"][data-xm-search-bar="hide"][data-xm-page="home"] [data-testid="sidebarColumn"] section[aria-labelledby^="accessible-list-"] {
-    top: 12px !important;
-  }
+html[data-xm-timeline-borders="hide"] [data-app-frame] main {
+  border-inline-width: 0 !important;
 }
 
-html[data-xm-timeline-borders="hide"] [data-testid="primaryColumn"] {
-  border-style: hidden !important;
-}
-
-html[data-xm-tweet-borders="hide"] [data-testid="cellInnerDiv"] > div {
+/* Posts, replies and notification rows. Quoted posts keep their frame. */
+html[data-xm-tweet-borders="hide"] [data-app-frame] main li [data-navigation-stop]:not([data-slot]) {
   border-bottom-width: 0 !important;
 }
 
-html[data-xm-tweet-borders="hide"] main section div[role="separator"] {
+/* The page header and its tabs scroll away with the page. A profile's back
+   bar and tab bar carry no attribute of their own. The back bar is the
+   strip that holds the back button: inside the page's wrapper signed in,
+   and straight inside main signed out. */
+html[data-xm-sticky-header="off"] [data-app-frame] main :is([data-page-header], [data-top-chrome]),
+html[data-xm-sticky-header="off"] [data-app-frame] main > div > div:first-child:has([data-icon="icon-arrow-left"]),
+html[data-xm-sticky-header="off"] [data-app-frame] main > div:has(> button [data-icon="icon-arrow-left"]),
+html[data-xm-sticky-header="off"] [data-app-frame] main [data-orientation="horizontal"]:has(> * > [role="tablist"]) {
+  position: relative !important;
+  top: auto !important;
+}
+
+html[data-xm-timeline-tabs="hide"][data-xm-page="home"] main [data-page-header] > div:has(> div > [role="tablist"] [data-pinned-timeline]) {
   display: none !important;
 }
 
-html[data-xm-sticky-header="off"] [data-testid="primaryColumn"] > div > div:first-child {
-  position: static !important;
+/* Ads carry an "Ad" label, a paid link or a "Boosted" line above the post,
+   and a promoted trend its own link target. Who to follow, inside a
+   timeline, ends in a link to more suggestions. X positions each row from
+   the measured height of those above it and ignores a height of zero, so a
+   hidden row is collapsed to one pixel: removing it would leave a gap of
+   its full height. */
+html[data-xm-remove-promoted-posts="on"] main li[data-index]:has(
+  [role="article"] :is([id$="-promoted"], a[href*="twclid="]),
+  [role="article"] > article > :is(span, button) [data-icon="icon-rocket"],
+  [data-href*="src=promoted_trend_click"]),
+html[data-xm-remove-who-to-follow="on"] main li[data-index]:has([data-who-to-follow], > div > a[href^="/i/connect_people"]) {
+  height: 1px !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
 }
 
-html[data-xm-timeline-tabs="hide"][data-xm-page="home"]:not([data-xm-writer-mode="on"]) [data-testid="primaryColumn"] > div > div:first-child nav[role="navigation"] {
-  display: none !important;
-}
-
-html[data-xm-remove-promoted-posts="on"] [data-testid="placementTracking"] article,
-html[data-xm-remove-promoted-posts="on"] a[href*="quick_promote_web"] {
-  display: none !important;
-}
-
-html[data-xm-remove-who-to-follow="on"] [data-testid="primaryColumn"] section[aria-labelledby^="accessible-list-"] > div[aria-label$="Carousel"],
-html[data-xm-remove-who-to-follow="on"] [data-testid="primaryColumn"] a[href*="/i/flow/topics_selector"],
-html[data-xm-remove-who-to-follow="on"] [data-testid="primaryColumn"] a[href*="/i/topics/picker/home"],
-html[data-xm-remove-who-to-follow="on"] [data-testid="primaryColumn"] [data-testid="cellInnerDiv"]:has([data-testid="UserCell"]):not([aria-label="Timeline: Following"] *):not([aria-label="Timeline: Followers"] *) {
+html[data-xm-remove-promoted-posts="on"] [data-app-frame] aside [role="link"][data-href*="src=promoted_trend_click"],
+html[data-xm-remove-who-to-follow="on"] [data-app-frame] aside section:has([data-who-to-follow]) {
   display: none !important;
 }
 
 /* ---------- Writer mode ---------- */
 
-html[data-xm-writer-mode="on"][data-xm-page="home"] body {
+/* Home only: the composer alone, in the middle of an empty page. Nothing in
+   the page's layout is changed. Everything else goes out of sight and keeps
+   its place, and the page is held where it stands, so the column keeps its
+   width, every post its height, and the reader's place in the timeline is
+   there when writer mode ends. The composer is kept in view over it.
+
+   It asks for a composer that X is showing. Under a narrow window Home has
+   none, or keeps one it has put away, which features.js marks on <html>.
+   Writer mode waits there, and the page is left as it is. */
+html[data-xm-writer-mode="on"][data-xm-page="home"]:not([data-xm-composer="away"]):has(main [data-media-upload-dropzone]) body {
   overflow: hidden !important;
 }
 
-html[data-xm-writer-mode="on"][data-xm-page="home"] header[role="banner"],
-html[data-xm-writer-mode="on"][data-xm-page="home"] [data-testid="sidebarColumn"],
-html[data-xm-writer-mode="on"][data-xm-page="home"] [data-testid="SideNav_NewTweet_Button"],
-html[data-xm-writer-mode="on"][data-xm-page="home"] [data-testid="primaryColumn"] > div > div:not(:nth-of-type(-n+3)) {
+/* The launchers float over the page and hold no place in it. */
+html[data-xm-writer-mode="on"][data-xm-page="home"]:not([data-xm-composer="away"]):has(main [data-media-upload-dropzone]) [data-slot="xds-dock"] {
   display: none !important;
 }
 
-html[data-xm-writer-mode="on"][data-xm-page="home"] [data-testid="primaryColumn"] > div > div:first-child {
+/* The navigation, the right column, the header and the timeline. Each
+   element is told, since one inside may ask to be seen on its own account
+   (the search box, in the minimal layout). */
+html[data-xm-writer-mode="on"][data-xm-page="home"]:not([data-xm-composer="away"]):has(main [data-media-upload-dropzone]) :is([data-app-frame] > :not(:has(main)), [data-app-frame-nav], [data-app-frame] aside, main > div > :not([data-media-upload-dropzone])),
+html[data-xm-writer-mode="on"][data-xm-page="home"]:not([data-xm-composer="away"]):has(main [data-media-upload-dropzone]) :is([data-app-frame] > :not(:has(main)), [data-app-frame-nav], [data-app-frame] aside, main > div > :not([data-media-upload-dropzone])) * {
   visibility: hidden !important;
 }
 
-html[data-xm-writer-mode="on"][data-xm-page="home"] main[role="main"] {
-  align-items: center !important;
-  flex-basis: 100% !important;
+/* X goes on playing a video for as long as it finds it in the window, seen
+   or not. Clipped to nothing, what is out of sight is out of the window as
+   far as X can tell: it stops the video, as it does one that is scrolled
+   away, and starts it again when writer mode ends. */
+html[data-xm-writer-mode="on"][data-xm-page="home"]:not([data-xm-composer="away"]):has(main [data-media-upload-dropzone]) :is([data-app-frame-nav], [data-app-frame] aside, main > div > :not([data-media-upload-dropzone])) {
+  clip-path: inset(50%) !important;
 }
 
-html[data-xm-writer-mode="on"][data-xm-page="home"] main[role="main"] > div {
-  width: 100% !important;
-  max-width: 100% !important;
+html[data-xm-writer-mode="on"][data-xm-page="home"]:not([data-xm-composer="away"]):has(main [data-media-upload-dropzone]) main {
+  border-color: transparent !important;
 }
 
-html[data-xm-writer-mode="on"][data-xm-page="home"] [data-testid="primaryColumn"] {
-  border-style: hidden !important;
-  margin: 0 auto !important;
-  padding-top: 8vh !important;
+/* Near the top of the window, wherever the page stands, and in the middle
+   of it, wherever the column stands: features.js measures how far the
+   column is from the middle, and the composer is moved by that much within
+   its place. A draft longer than the window scrolls inside the composer. */
+html[data-xm-writer-mode="on"][data-xm-page="home"]:not([data-xm-composer="away"]):has(main [data-media-upload-dropzone]) main [data-media-upload-dropzone] {
+  --xm-writer-top: max(8vh, 56px);
+  position: sticky !important;
+  top: var(--xm-writer-top) !important;
+  z-index: 1 !important;
+  max-height: calc(100vh - var(--xm-writer-top) - 16px) !important;
+  margin-right: calc(-1 * var(--xm-writer-shift, 0px)) !important;
+  margin-left: var(--xm-writer-shift, 0px) !important;
+  overflow: hidden auto !important;
+  border-color: transparent !important;
 }
 
-html[data-xm-writer-mode="on"][data-xm-page="home"] [data-testid="tweetTextarea_0"] {
+/* The text box grows with a hidden copy of its text, which has to be set
+   in the same size. */
+html[data-xm-writer-mode="on"][data-xm-page="home"]:not([data-xm-composer="away"]):has(main [data-media-upload-dropzone]) main [data-media-upload-dropzone] form :is(textarea, div[aria-hidden="true"]:has(+ textarea)) {
   font-size: 22px !important;
   line-height: 1.6 !important;
 }
 
+/* Under the avatar, on the toolbar's line. */
+main [data-media-upload-dropzone] form:has(#xm-writer-button) {
+  position: relative;
+}
+
 #xm-writer-button {
   display: grid;
+  position: absolute;
+  bottom: 12px;
+  inset-inline-start: 18px;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 0;
   border-radius: 9999px;
@@ -188,6 +328,11 @@ html[data-xm-writer-mode="on"][data-xm-page="home"] [data-testid="tweetTextarea_
   background-color: rgb(137 166 212 / 14%);
 }
 
+#xm-writer-button:focus-visible {
+  outline: 2px solid var(--x-ring);
+  outline-offset: 2px;
+}
+
 #xm-writer-button svg {
   width: 18px;
   height: 18px;
@@ -197,107 +342,199 @@ html[data-xm-writer-mode="on"] #xm-writer-button {
   color: var(--mmx-accent);
 }
 
-/* ---------- Post metrics ---------- */
+/* ---------- Posts ---------- */
 
-html[data-xm-view-count="hide"] [role="group"] div:has(> a[href*="/analytics"]),
-html[data-xm-view-count="hide"] [role="group"] div:has(> div > a[href*="/analytics"]) {
+/* Views sit in a post's action row, and beside the time on a post's own
+   page. The row is a group only when one of its counts is above zero, and
+   the photo viewer's row is outside any post. Signed in, the count links to
+   the post's analytics. Signed out it is a button in the row, known by its
+   chart icon, and beside the time a link back to the post itself, made of a
+   number and a label. */
+html[data-xm-view-count="hide"] :is([role="group"], :has(> [data-engagement-action="reply"])) > div:has(a[href$="/analytics"], use[href="#icon-bar-chart"], [data-icon="icon-bar-chart"]),
+html[data-xm-view-count="hide"] article :is(a[href$="/analytics"], span[aria-hidden="true"] + a[aria-current="page"]:has(> div + div)),
+html[data-xm-view-count="hide"] article span[aria-hidden="true"]:has(+ a[href$="/analytics"], + a[aria-current="page"] > div + div) {
   display: none !important;
 }
 
-html[data-xm-reply-count="hide"] [data-testid="reply"] span {
-  visibility: hidden !important;
+/* The count is the span beside the icon. A filled icon (liked, reposted)
+   is wrapped in a span of its own, which stays. */
+html[data-xm-reply-count="hide"] [data-engagement-action="reply"] button > span > span:not([data-engagement-icon]),
+html[data-xm-retweet-count="hide"] [data-engagement-action="retweet"] button > span > span:not([data-engagement-icon]),
+html[data-xm-retweet-count="hide"] article a[href$="/quotes"],
+html[data-xm-like-count="hide"] [data-engagement-action="like"] button > span > span:not([data-engagement-icon]) {
+  display: none !important;
 }
 
-html[data-xm-retweet-count="hide"] [href$="/retweets"],
-html[data-xm-retweet-count="hide"] [href$="/retweets/with_comments"],
-html[data-xm-retweet-count="hide"] [href$="/quotes"],
-html[data-xm-retweet-count="hide"] [data-testid="retweet"] span,
-html[data-xm-retweet-count="hide"] [data-testid="unretweet"] span {
-  visibility: hidden !important;
+/* On a profile and in a hover card, with the row that holds nothing else.
+   The same links are tabs on the followers page, which stay. */
+html[data-xm-follow-count="hide"] :is(main, [data-base-ui-portal]) a:is([href$="/following"], [href$="/followers"], [href$="/verified_followers"]):not([role="tab"]):has(> div > span + span),
+html[data-xm-follow-count="hide"] :is(main, [data-base-ui-portal]) div:has(> a:is([href$="/following"], [href$="/followers"], [href$="/verified_followers"]):not([role="tab"])):not(:has(> :not(a:is([href$="/following"], [href$="/followers"], [href$="/verified_followers"])))) {
+  display: none !important;
 }
 
-html[data-xm-like-count="hide"] [href$="/likes"][href*="/status/"],
-html[data-xm-like-count="hide"] [data-testid="like"] span,
-html[data-xm-like-count="hide"] [data-testid="unlike"] span {
-  visibility: hidden !important;
-}
-
-html[data-xm-follow-count="hide"] [href$="/following"][dir][role="link"],
-html[data-xm-follow-count="hide"] [href$="/followers"][dir][role="link"],
-html[data-xm-follow-count="hide"] [href$="/verified_followers"][dir][role="link"] {
+/* Grok's "Explain this post" button, which sits in a wrapper of its own
+   before a post's menu. */
+html[data-xm-post-grok="hide"] article :has(> button[data-slot="xds-button"] > * > [data-icon="icon-logo-grok"]):has(+ [data-slot="xds-menu-trigger"]) {
   display: none !important;
 }
 
 /* ---------- Navigation ---------- */
 
-html[data-xm-nav-labels="never"] header[role="banner"] nav[role="navigation"] > * > div > div + div:last-child,
-html[data-xm-nav-labels="never"] [data-testid="SideNav_AccountSwitcher_Button"] > div:not(:first-child) {
-  display: none !important;
+/* Labels never: X's own icon-only navigation, as on its Chat page. */
+html[data-xm-nav-labels="never"] [data-app-frame-nav] > div {
+  --x-sidebar-open: 0 !important;
 }
 
-html[data-xm-nav-labels="hover"] header[role="banner"] nav[role="navigation"] > * > div > div + div:last-child,
-html[data-xm-nav-labels="hover"] [data-testid="SideNav_AccountSwitcher_Button"] > div:not(:first-child) {
-  opacity: 0 !important;
-  transition: opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+/* Labels on hover: icon-only until pointed at, focused or showing one of
+   its menus. It then opens over the page, so nothing beside it moves.
+   Signed out there is only the logo and nothing to open. */
+@media (width >= 512px) {
+  html[data-xm-nav-labels="hover"] [data-app-frame-nav] {
+    position: relative !important;
+    z-index: 30 !important;
+    width: 72px !important;
+  }
+
+  html[data-xm-nav-labels="hover"] [data-app-frame-nav] > div {
+    --x-sidebar-open: 0 !important;
+    --x-sidebar-wide: 1 !important;
+  }
+
+  html[data-xm-nav-labels="hover"] [data-app-frame-nav] > div:has(nav):is(:hover, :has(:focus-visible), :has([aria-expanded="true"])) {
+    --x-sidebar-open: 1 !important;
+    background-color: var(--mmx-base);
+    box-shadow: 8px 0 24px rgb(var(--mmx-shadow) / 30%);
+  }
+
+  /* X still counts the navigation as closed where it would be icon-only
+     itself, and shows a tooltip beside each icon. Opened, the label is
+     already there. The last selector is the tooltip fading out after the
+     pointer has left. */
+  html[data-xm-nav-labels="hover"]:has([data-app-frame-nav] > div:hover) [data-base-ui-portal] > [role="presentation"][data-side="right"]:not(:has([role="menu"])),
+  html[data-xm-nav-labels="hover"]:has([data-app-frame-nav] > div :focus-visible) [data-base-ui-portal] > [role="presentation"][data-side="right"]:not(:has([role="menu"])),
+  html[data-xm-nav-labels="hover"] [data-base-ui-portal] > [role="presentation"][data-side="right"]:not(:has([role="menu"])):has(> [data-ending-style]) {
+    display: none !important;
+  }
 }
 
-html[data-xm-nav-labels="hover"] header[role="banner"] nav[role="navigation"]:hover > * > div > div + div:last-child,
-html[data-xm-nav-labels="hover"] [data-testid="SideNav_AccountSwitcher_Button"]:hover > div:not(:first-child) {
-  opacity: 1 !important;
+/* The floating Post button is still inside the navigation, which should not
+   open when the button across the page is pointed at or focused. */
+@media (width >= 1000px) {
+  html[data-xm-nav-labels="hover"][data-xm-minimal-layout="on"] [data-app-frame] > div:has(> [data-app-frame-nav] + div > aside) [data-app-frame-nav] > div:has(#sidebar-compose-post:is(:hover, :focus-visible)):not(:has(nav :is(:hover, :focus-visible), [aria-expanded="true"])) {
+    --x-sidebar-open: 0 !important;
+    background-color: transparent;
+    box-shadow: none;
+  }
 }
 
-html[data-xm-nav-labels="hover"] header[role="banner"] nav[role="navigation"]:hover > * > div {
-  backdrop-filter: blur(12px);
-}
-
-html[data-xm-nav-center="on"] header[role="banner"] > div > div > div {
+html[data-xm-nav-center="on"] [data-rail-overflow] {
   justify-content: center !important;
-  padding-top: 0 !important;
 }
 
-html[data-xm-unread-badge="hide"] header[role="banner"] nav[role="navigation"] a svg + div[aria-label],
-html[data-xm-unread-badge="hide"] [data-testid="SideNav_AccountSwitcher_Button"] > div > svg + div[aria-label] {
+/* A count, or Home's dot for new posts: whatever shares the icon's box and
+   is not the icon. The second selector is the bar of tabs under a narrow
+   window, whose links are plain buttons while it is folded. */
+html[data-xm-unread-badge="hide"] [data-app-frame-nav] nav a > span > span:first-child > span:not(:has(svg)),
+html[data-xm-unread-badge="hide"] nav[data-bottom-bar] :is(a, button) > span > span:not(:has(svg)) {
   display: none !important;
 }
 
-html[data-xm-grok-drawer="hide"] [data-testid="GrokDrawer"] {
+html[data-xm-grok-drawer="hide"] [data-slot="xds-dock-window"]:has(> [data-slot="xds-dock-launcher"] [data-icon="icon-logo-grok"]),
+html[data-xm-chat-drawer="hide"] [data-slot="xds-dock-window"]:has(> [data-slot="xds-dock-launcher"] [data-icon="icon-chat"]) {
   display: none !important;
 }
 
-/* X moved the less used destinations from the side navigation into its More
-   menu, the one that ends in Settings. Hide them in either place. */
-html[data-xm-nav-logo="hide"] header[role="banner"] h1[role="heading"],
-html[data-xm-nav-home="hide"] [data-testid="AppTabBar_Home_Link"],
-html[data-xm-nav-explore="hide"] [data-testid="AppTabBar_Explore_Link"],
-html[data-xm-nav-notifications="hide"] [data-testid="AppTabBar_Notifications_Link"],
-html[data-xm-nav-messages="hide"] [data-testid="AppTabBar_DirectMessage_Link"],
-html[data-xm-nav-grok="hide"] :is(header[role="banner"], [role="menu"]:has([data-testid="settings"])) a[href*="/grok"],
-html[data-xm-nav-history="hide"] :is(header[role="banner"], [role="menu"]:has([data-testid="settings"])) a[href="/i/history"],
-html[data-xm-nav-creator-studio="hide"] :is(header[role="banner"], [role="menu"]:has([data-testid="settings"])) a[href*="/creators/studio"],
-html[data-xm-nav-premium="hide"] :is(header[role="banner"], [role="menu"]:has([data-testid="settings"])) a[href*="premium"],
-html[data-xm-nav-premium="hide"] [data-testid="premium-signup-tab"],
-html[data-xm-nav-bookmarks="hide"] :is(header[role="banner"], [role="menu"]:has([data-testid="settings"])) a[href*="/bookmarks"],
-html[data-xm-nav-lists="hide"] :is(header[role="banner"], [role="menu"]:has([data-testid="settings"])) a[href*="/lists"],
-html[data-xm-nav-communities="hide"] :is(header[role="banner"], [role="menu"]:has([data-testid="settings"])) a[href*="/communities"],
-html[data-xm-nav-jobs="hide"] :is(header[role="banner"], [role="menu"]:has([data-testid="settings"])) a[href*="/jobs"],
-html[data-xm-nav-articles="hide"] :is(header[role="banner"], [role="menu"]:has([data-testid="settings"])) a[href*="/articles"],
-html[data-xm-nav-verified-orgs="hide"] :is(header[role="banner"], [role="menu"]:has([data-testid="settings"])) a[href*="verified-orgs"],
-html[data-xm-nav-profile="hide"] [data-testid="AppTabBar_Profile_Link"] {
+/* The logo is the link home that stands outside the list of destinations:
+   in a heading or a wrapper of its own signed in, and bare signed out, where
+   home is the front page. X changes its drawing, so the drawing is not what
+   it is known by. */
+html[data-xm-nav-logo="hide"] [data-app-frame-nav] > div > :has(> a:is([href="/home"], [href="/"])),
+html[data-xm-nav-logo="hide"] [data-app-frame-nav] > div > a:is([href="/home"], [href="/"]) {
   display: none !important;
+}
+
+/* Under a narrow window the logo moves into the bar at the top of the page,
+   between other things. There it is known by X's name, and gives up its
+   place to the eye alone, so that nothing beside it moves. */
+html[data-xm-nav-logo="hide"] main a[aria-label="X"]:is([href="/home"], [href="/"]) {
+  visibility: hidden !important;
+}
+
+/* A destination is hidden wherever X's navigation holds it. A navigation is
+   known by where it leads. One leads home: the side navigation, or the bar
+   of tabs under a narrow window, where each tab has a wrapper of its own.
+   One ends in Settings: the More menu, which takes what a short window has
+   no room for, or a narrow window's account drawer. The older frontend's
+   navigation is built differently and is left whole, like the rest of its
+   layout. */
+html[data-app-env][data-xm-nav-home="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a[href="/home"], div:has(> a[href="/home"]:only-child)),
+html[data-app-env][data-xm-nav-explore="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a[href="/explore"], div:has(> a[href="/explore"]:only-child)),
+html[data-app-env][data-xm-nav-notifications="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a[href="/notifications"], div:has(> a[href="/notifications"]:only-child)),
+html[data-app-env][data-xm-nav-messages="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a:is([href^="/i/chat"], [href^="/messages"]), div:has(> a:is([href^="/i/chat"], [href^="/messages"]):only-child)),
+html[data-app-env][data-xm-nav-calls="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a[href^="/i/calls"], div:has(> a[href^="/i/calls"]:only-child)),
+html[data-app-env][data-xm-nav-grok="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a[href^="/i/grok"], div:has(> a[href^="/i/grok"]:only-child)),
+html[data-app-env][data-xm-nav-history="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a:is([href^="/i/history"], [href^="/i/bookmarks"]), div:has(> a:is([href^="/i/history"], [href^="/i/bookmarks"]):only-child)),
+html[data-app-env][data-xm-nav-creator-studio="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a[href*="/creators/studio"], div:has(> a[href*="/creators/studio"]:only-child)),
+html[data-app-env][data-xm-nav-articles="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a[href^="/compose/articles"], div:has(> a[href^="/compose/articles"]:only-child)),
+html[data-app-env][data-xm-nav-premium="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a[href^="/i/premium_sign_up"], div:has(> a[href^="/i/premium_sign_up"]:only-child)),
+html[data-app-env][data-xm-nav-profile="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a:has([data-icon="icon-person"]), div:has(> a:only-child [data-icon="icon-person"])),
+html[data-app-env][data-xm-nav-lists="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a[href$="/lists"], div:has(> a[href$="/lists"]:only-child)),
+html[data-app-env][data-xm-nav-communities="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a[href$="/communities"], div:has(> a[href$="/communities"]:only-child)),
+html[data-app-env][data-xm-nav-verified-orgs="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a[href^="/i/premium-business"], div:has(> a[href^="/i/premium-business"]:only-child)),
+html[data-app-env][data-xm-nav-ads="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a[href^="https://ads.x.com"], div:has(> a[href^="https://ads.x.com"]:only-child)),
+html[data-app-env][data-xm-nav-spaces="hide"] :is(nav, [role="menu"]):has([href="/home"], [href="/settings"]) :is(a[href^="/i/spaces"], div:has(> a[href^="/i/spaces"]:only-child)),
+html[data-xm-nav-premium="hide"] [data-app-frame] aside section:has(a[href^="/i/premium_sign_up"]),
+html[data-xm-nav-premium="hide"] main header :has(> a[aria-label="X"]) a[href^="/i/premium_sign_up"] {
+  display: none !important;
+}
+
+/* The bar of tabs folds down to the tab in view as the page is scrolled. Its
+   links are plain buttons while it does, and no longer say where they lead,
+   so features.js marks the tab of each hidden link, and a marked tab stays
+   hidden through the fold. */
+nav[data-bottom-bar] > div[data-xm-hidden] {
+  display: none !important;
+}
+
+/* The bar slides a highlight under the tab in view, and places it by
+   counting every tab. With one of them hidden it would come to rest beside
+   its tab, so in a bar that holds a hidden tab the highlight is put away and
+   the tab in view is filled in its place. */
+nav[data-bottom-bar]:has(> div[data-xm-hidden]) > span[aria-hidden="true"] {
+  display: none !important;
+}
+
+nav[data-bottom-bar]:has(> div[data-xm-hidden]) a[aria-current="page"] {
+  background-color: var(--x-fg-alpha-10) !important;
+}
+
+/* A bar with no tab left to show goes out of sight. That is a bar with
+   every tab hidden, and one folded down to a hidden tab: folded, X sets
+   every other tab aside as inert. It is also the first frames of that bar's
+   opening again, while the other tabs are back in use and still shut, which
+   features.js marks on the bar. The bar keeps its box, which is what tells
+   when a tab opens. Each element is told, since one inside may ask to be
+   seen on its own account. */
+nav[data-bottom-bar]:has(> div[data-xm-hidden]):is([data-xm-empty], :not(:has(> div:not([data-xm-hidden], [inert])))),
+nav[data-bottom-bar]:has(> div[data-xm-hidden]):is([data-xm-empty], :not(:has(> div:not([data-xm-hidden], [inert])))) * {
+  visibility: hidden !important;
 }
 
 /* ---------- Interface ---------- */
 
-html[data-xm-search-bar="hide"] [data-testid="sidebarColumn"] form[role="search"] {
+/* The box and the sticky strip it sits in. */
+html[data-xm-search-bar="hide"] [data-app-frame] aside div:has(> form[role="search"]) {
   display: none !important;
 }
 
-html[data-xm-transparent-search="on"] [data-testid="sidebarColumn"] form[role="search"] > div:nth-child(1) > div,
-html[data-xm-transparent-search="on"] [data-testid="SearchBox_Search_Input"] {
+html[data-xm-transparent-search="on"] form[role="search"] [data-slot="xds-combobox-input-group"] {
   background-color: transparent !important;
   border-color: transparent !important;
+  box-shadow: none !important;
 }
 
-html[data-xm-post-button="hide"] [data-testid="SideNav_NewTweet_Button"] {
-  visibility: hidden !important;
+/* The whole row, so the navigation closes up. In the minimal layout the
+   button floats out of its row and is hidden with it. */
+html[data-xm-post-button="hide"] [data-rail-overflow] > div:has(> #sidebar-compose-post) {
+  display: none !important;
 }

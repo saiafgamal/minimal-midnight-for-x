@@ -88,9 +88,8 @@ summary:hover {
   color: var(--mmx-text);
 }
 
-.row.disabled {
+.row[inert] {
   opacity: 0.45;
-  pointer-events: none;
 }
 
 .row + .row {
