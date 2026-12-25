@@ -6,3 +6,17 @@
 .env.*
 node_modules/
 dist/
+
+# Thmanyah font files. Their license forbids redistributing them, so they
+# must never be committed: see "Fonts and licenses" in README.md.
+fonts/thmanyah/
+*.otf
+*.otf.gz
+*.otf.br
+*.ttf
+*.ttc
+*.woff
+*.woff2
+*.eot
+# The one font file that is in the repository (Readex Pro, OFL 1.1).
+!fonts/ReadexPro-HEXP-wght.ttf

@@ -875,6 +875,7 @@ function mmxAdopt(root) {
     if (!shadow.adoptedStyleSheets.includes(mmxShadowSheet)) {
       shadow.adoptedStyleSheets = [...shadow.adoptedStyleSheets, mmxShadowSheet];
       mmxThemeWatch.observe(shadow, MMX_NAMED);
+      mmxFitRoot(shadow);
     }
     mmxKeepDark(shadow);
     mmxAdopt(shadow);

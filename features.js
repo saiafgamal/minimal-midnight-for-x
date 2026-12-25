@@ -4,23 +4,24 @@
 const root = document.documentElement;
 let settings = { ...XM_DEFAULTS };
 let applied = false;
-const FONT_FAMILIES = {
-  readexPro: '"Readex Pro", sans-serif',
-  calibri: 'Calibri, "Readex Pro", sans-serif',
-  convection: 'Convection, "Readex Pro", sans-serif',
-};
 
 const kebab = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 
 // Returns whether anything on the page was changed. A page that is not X's
 // app (mmxApp(), in recolor.js) is left as it is.
 function apply() {
+  // The chosen font's files are asked for before the page is known to be
+  // X's app, which X says only as it draws its first text.
+  mmxLoadFont(settings.fontFamily);
   if (!mmxApp()) return false;
   if (!applied) {
     applied = true;
     // The page is handed Readex Pro only now that it is known to be X's app.
     document.fonts.add(mmxFace);
   }
+  // And the chosen font, if it is one with files of its own.
+  mmxHandFont(settings.fontFamily);
+  mmxHandOldName(settings.customCss);
   watchComposer();
   const wasWriting = root.getAttribute("data-xm-writer-mode") === "on";
   const writing = settings.writerMode === "on";
@@ -29,6 +30,9 @@ function apply() {
   const place = reading || rowsInView();
   let changed = mark();
   if (applyCustomCss()) changed = true;
+  // A setting, or a rule of the reader's own, can change what X's style says
+  // of a box, and another font breaks lines anew.
+  if (changed) mmxFitAnew();
   nameRailItems();
   markBarTabs();
   if (changed) keepRows(place);
@@ -50,7 +54,7 @@ function mark() {
   }
   const properties = {
     "--xm-timeline-width": `${settings.timelineWidth}px`,
-    "--xm-font-family": FONT_FAMILIES[settings.fontFamily] || FONT_FAMILIES.readexPro,
+    "--xm-font-family": (MMX_FONTS[settings.fontFamily] || MMX_FONTS.readexPro).stack,
   };
   for (const [name, value] of Object.entries(properties)) {
     if (root.style.getPropertyValue(name) === value) continue;

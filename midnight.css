@@ -48,7 +48,7 @@
   --mmx-navy: 18 26 48;
   --mmx-shadow: 5 8 18;
   --mmx-abyss: 11 17 34;
-  --mmx-font: var(--xm-font-family, "Readex Pro", sans-serif);
+  --mmx-font: var(--xm-font-family, "MMX Readex Pro", sans-serif);
 }
 
 /* ---------- 1. Design tokens ---------- */
@@ -437,6 +437,65 @@ html:where([data-app-env], :has(> body > #react-root)) body {
 html:where([data-app-env], :has(> body > #react-root)) body,
 html:where([data-app-env], :has(> body > #react-root)) body *:not(svg):not(path):not(video):not(canvas) {
   font-family: var(--mmx-font) !important;
+}
+
+/* The fonts the page is given draw Arabic taller and deeper than the font X
+   sized its boxes for: above the line Readex Pro's hamza on an alef,
+   Thmanyah's shadda and small alef on the name الله and harakat stacked on a
+   tall letter, and below it the tail of a final ي with its dots. X's boxes
+   that cut text cut everything at the line, and shear these off: a ي is
+   left reading ى.
+
+   A box marked here stops cutting them. One line that ends in an ellipsis is
+   cut at its sides only, as X itself cuts its newest boxes of one line. Any
+   other box lets through what stands up to 0.8em outside it. The tallest
+   thing these fonts draw is a stack of marks on a tall letter (the shadda,
+   small alef and vowel of a vowelled اللَّهِ, in the heaviest weight), which
+   stands up to 0.77em above a line no taller than its letters; the deepest
+   tail is well inside that.
+
+   The marks are fit.js's. It measures each box that X's stylesheet names for
+   text that is cut, and each short box around one, and marks a box only
+   while it hides nothing else: a box that hides a line of text, or is
+   folded shut, would show that too. A box with no mark is as X draws it,
+   and so is every box should the script not run. The rules outweigh X's own
+   for the box, whichever of its classes or its style they come from: the
+   mark is what says X's were looked at.
+
+   A box cut this way no longer shrinks by itself inside a row or a column.
+   Where X's own cutting let it, the mark says so ("w", "h") and it still
+   may. Laid out in columns it is kept in one piece, as under X's cutting. It
+   can no longer be scrolled by a script. It also stops keeping a float out,
+   and X's stylesheet floats nothing. Nor does it hold still a box inside it
+   that sticks as the page scrolls, and X's pages were found to set none in a
+   box that is measured.
+
+   The rules hang on a property that is set once, on the page the fonts are
+   given to: a property is inherited into Chat's shadow roots, where these
+   rules are read too. */
+html:where([data-app-env], :has(> body > #react-root)) {
+  --mmx-tall-marks: 1;
+}
+
+@container style(--mmx-tall-marks: 1) {
+  :root [data-xm-room] {
+    overflow: clip !important;
+    overflow-clip-margin: 0.8em !important;
+    break-inside: avoid !important;
+  }
+
+  :root [data-xm-room~="line"] {
+    overflow: clip visible !important;
+    overflow-clip-margin: 0px !important;
+  }
+
+  :root [data-xm-room~="w"] {
+    min-width: 0 !important;
+  }
+
+  :root [data-xm-room~="h"] {
+    min-height: 0 !important;
+  }
 }
 
 /* The palette's muted is the dimmer of its two text colors already. Where X

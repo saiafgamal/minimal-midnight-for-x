@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Minimal Midnight For X (twitter)",
-  "description": "A quiet Midnight theme and customizable layout for X, with Readex Pro and installed-font choices.",
-  "version": "1.1.0",
+  "description": "A quiet Midnight theme and customizable layout for X, with Readex Pro, Thmanyah and installed-font choices.",
+  "version": "1.1.1",
   "minimum_chrome_version": "121",
   "permissions": ["storage"],
   "background": {
@@ -28,7 +28,7 @@
     {
       "matches": ["https://x.com/*", "https://www.x.com/*"],
       "css": ["midnight.css", "features.css"],
-      "js": ["font-loader.js", "settings.js", "recolor.js", "features.js"],
+      "js": ["fonts.js", "font-loader.js", "settings.js", "fit.js", "recolor.js", "features.js"],
       "run_at": "document_start"
     },
     {

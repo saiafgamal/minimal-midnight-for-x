@@ -1,7 +1,7 @@
 // Gets new versions to users sooner. Left alone, Chrome checks the Chrome Web
 // Store every few hours and installs an update only once the extension is
-// idle. Here, opening x.com asks Chrome to check (at most once an hour), and
-// a downloaded update is applied at once.
+// idle. Here, starting Chrome or opening x.com asks Chrome to check (at most
+// once an hour), and a downloaded update is applied at once.
 
 const CHECK_EVERY_MS = 60 * 60 * 1000;
 

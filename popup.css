@@ -1,5 +1,6 @@
+/* A family name no installed font has: see fonts.js. */
 @font-face {
-  font-family: "Readex Pro";
+  font-family: "MMX Readex Pro";
   src: url("fonts/ReadexPro-HEXP-wght.ttf") format("truetype");
   font-weight: 100 900;
 }
@@ -27,7 +28,7 @@ body {
   padding: 18px 16px 16px;
   background: var(--mmx-base);
   color: var(--mmx-text);
-  font: 14px/1.4 "Readex Pro", sans-serif;
+  font: 14px/1.4 "MMX Readex Pro", sans-serif;
 }
 
 header {

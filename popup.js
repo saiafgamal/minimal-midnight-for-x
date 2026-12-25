@@ -5,7 +5,7 @@ const ON = ["on", "off"];
 
 const SECTIONS = [
   ["Typeface", [
-    ["fontFamily", "Font", "select", [["readexPro", "Readex Pro"], ["calibri", "Calibri (installed)"], ["convection", "Convection (installed)"]]],
+    ["fontFamily", "Font", "select", Object.entries(MMX_FONTS).map(([key, font]) => [key, font.installed ? `${font.label} (installed)` : font.label])],
   ]],
   ["Timeline", [
     ["minimalLayout", "Minimal layout", "toggle", ON],
@@ -152,7 +152,9 @@ chrome.storage.sync.get(XM_DEFAULTS, (settings) => {
     if (title === "Typeface") {
       const hint = document.createElement("p");
       hint.className = "font-help";
-      hint.textContent = "Calibri and Convection use installed fonts. Readex Pro is the bundled fallback.";
+      hint.textContent = MMX_THMANYAH_PACKED
+        ? "Readex Pro and Thmanyah come with the extension. Calibri and Convection are used if installed on this device, Readex Pro if not."
+        : "Readex Pro comes with the extension. The others are used if installed on this device, Readex Pro if not. Thmanyah is free at font.thmanyah.com.";
       section.append(hint);
     }
   }
