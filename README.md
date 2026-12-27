@@ -4,6 +4,14 @@ An independent, open-source Chrome extension that gives x.com a quiet Midnight p
 
 This project is not affiliated with X, Google, Typefully, or Thmanyah. This repository includes no proprietary font files.
 
+[Install it from the Chrome Web Store](https://chromewebstore.google.com/detail/ekhpkhglbdhlaioikckmddojgloflmjn), or load it [from source](#install-from-source).
+
+## Video
+
+What the extension does, in one minute. The account and the posts in it are made up. The player starts muted: turn the sound on for the narration, or [watch it on YouTube](https://youtu.be/Q8yDFPxPWkk).
+
+https://github.com/user-attachments/assets/76c7a3f8-20a7-4fc7-9766-318ad49d2c7f
+
 ## Screenshots
 
 These are signed-in X screenshots captured with the local extension. The account owner's username is excluded or redacted. The public extension uses the same colors and layout; its available fonts differ as described above.
